@@ -1,0 +1,66 @@
+<br/>
+<h2><a class="content" id="ho1_env">Post-Installation Environment</a></h2>
+
+First set <code>G4TUTORIAL</code> as described in
+<a href="#ho1_workspace">Conventions</a>. The commands below use <code>$G4TUTORIAL/install</code> for
+the Geant4 installation.
+
+<section>
+    <h3>Compiled Geant4</h3>
+
+    For a manual installation under <code>$G4TUTORIAL/install</code>, load Geant4 in each new terminal.
+    For bash or zsh:
+    <codeblock>
+        $ source "$G4TUTORIAL/install/bin/geant4.sh"
+    </codeblock>
+
+    Use <code>geant4.csh</code> for csh or tcsh. We suggest to put this in your <code>.rc</code> shell initialization
+    (for example <code>.bashrc</code>
+</section>
+
+
+<section>
+
+    <h3>g4install or Docker</h3>
+
+    For a new tutorial directory, run these commands once to make the installation available through
+    <code>$G4TUTORIAL/install</code>:
+
+    <codeblock>
+        $ ln -s "$(geant4-config --prefix)" "$G4TUTORIAL/install"
+    </codeblock>
+
+    This creates a symbolic link; the Geant4 files stay in their original location. The examples are then
+    accessible under <code>$G4TUTORIAL/install/share/Geant4/examples/</code>, just as for a manual installation.
+    Keep the already loaded environment; the manual setup-script commands above are unnecessary.
+</section>
+
+<section>
+
+    <h3>Check the Geant4 installation</h3>
+
+
+    For either installation method, check the selected installation before compiling an example:
+    <codeblock>
+        $ echo "$G4TUTORIAL"<br/>
+        $ geant4-config --version<br/>
+        $ geant4-config --prefix<br/>
+        $ geant4-config --check-datasets
+    </codeblock>
+
+</section>
+
+The version should be ###G4VERSION. The reported prefix is the actual installation directory;
+if you created an <code>install</code> link, it may be outside <code>$G4TUTORIAL</code>.
+The dataset check lists each required dataset, its expected path and its installation status.
+Resolve any <code>NOTFOUND</code> entries before running B1.<br/><br/>
+
+<div class="info">
+    <strong>Datasets:</strong>
+    The command <code>geant4-config --datasets</code> lists the default dataset names, environment variables
+    and paths. You can override these with environment variables: for example, <code>G4LEDATA</code> takes
+    precedence over <code>GEANT4_DATA_DIR</code>, which in turn takes precedence over the default search paths.
+    Stale variables from another Geant4 installation can select old data even when the correct datasets are
+    installed. Correct or unset those overrides before running the example.
+</div>
+

@@ -1,5 +1,4 @@
-<hr/><h2><a class="content" id=ho2_intro></a></h2>
-<br/><br/><br/><br/><h1>Hands on 2: a simple setup</h1>
+<h1 id="ho2_intro">Hands On 2: A Simple Setup</h1>
 
 In this hands on you will learn:
 <ul>
@@ -21,11 +20,19 @@ In this hands on you will learn:
 	Copy the tar ball to your local area.<br/><br/>
 </div>
 
-<br/>
-<br/>
+
+
+
+<div class="info">
+	Set <code>G4TUTORIAL</code> as described in
+	<a href="../HandsOn1/index.html#ho1_workspace">Hands On 1: Conventions</a>, then use the
+	<a href="../HandsOn1/index.html#ho1_env">Geant4 environment from Hands On 1</a>.
+	The commands below use <code>$G4TUTORIAL</code> for your working directory and
+	<code>$G4TUTORIAL/install</code> for the Geant4 installation.
+</div>
 
 <codeblock>
-	$ cd &lt;tutorial&gt; #change to your working directory<br/>
+	$ cd "$G4TUTORIAL" #change to your working directory<br/>
 	$ tar xzf HandsOn2-problem.tar.gz<br/>
 	$ cd HandsOn2-problem<br/>
 	$ ls #Take a look at the files<br/>
@@ -34,10 +41,10 @@ In this hands on you will learn:
 
 
 The name of the executable is <code>G4tut</code>.<br/><br/>
-Configure with <code>cmake</code> the Hands-on code, build it and run it:<br/><br/>
+Configure with <code>cmake</code> the Hands-on code, build it and run it:
 
 <codeblock>
-	$ cmake .<br/>
+	$ cmake -DCMAKE_PREFIX_PATH="$G4TUTORIAL/install" .<br/>
 	$ make -j 2 -f Makefile<br/>
 	$ ./G4tut
 </codeblock>
@@ -64,18 +71,16 @@ Familiarize with the Geant4 UI.<br/>
 <h3>Exercise 0.a:</h3>
 
 <b>Question 1</b>: Run 10 events.
-<br/><br/>
-<codeblock>
-	<div class="UIcommand">
+
+<div class="UIcommand">
 	/run/beamOn 10<br/>
 	exit
 	</div>
-</codeblock>
 
 
 <h3>Exercise 0.b:</h3>
 
-Now run the application with a macro file as command line argument:<br/><br/>
+Now run the application with a macro file as command line argument:
 <codeblock>
 	$ ./G4tut run1.mac
 </codeblock>

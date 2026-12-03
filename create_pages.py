@@ -107,7 +107,7 @@ for subdir in sub_dirs:
 					file_content = subdir_file.read()
 					file.write(file_content)
 					# add a line break after each file
-					file.write("<br/><hr/>")
+					file.write("<br/>")
 
 		file.write(footer)
 

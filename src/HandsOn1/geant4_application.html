@@ -1,20 +1,42 @@
+<br/>
 <h2><a class="content" id=ho1_play>Familiarizing with a Geant4 application</a></h2>
+
+<h4>What B1 Simulates</h4>
+
+B1 contains a water-filled box with two inner volumes: a cone made of tissue-equivalent material and a
+trapezoid made of compact bone. It uses the <code>QBBC</code> physics list and fires 6 MeV gamma particles
+along the positive z direction, with starting positions spread across the front of the water envelope.
+The bone volume, <code>Shape2</code>, is the scoring volume. B1 accumulates the energy deposited there and
+divides it by the volume's mass to calculate the absorbed dose.
 
 <h3><a id=ho1_ex2a>Exercise 2</a></h3>
 
-Start the application built in the previous exercise. <br/>
+From the <code>build</code> directory used in the previous exercise, start the application.<br/>
 
-<h4>Solution</h4>
+<h4 id="ho1_threads">Choosing the Number of Threads</h4>
 
+For a multithreaded build, limit this run to two worker threads by launching B1 from bash or zsh with:
 <codeblock>
-	$ ./exampleB1
+    $ G4FORCENUMBEROFTHREADS=2 ./exampleB1
 </codeblock>
+
+Omit <code>G4FORCENUMBEROFTHREADS=2</code> to use the default worker count. This setting applies only to
+this launch and is ignored by a sequential build. It takes precedence over macro thread settings.<br/><br/>
+
+Alternatively, omit the environment setting and edit the copied example's <code>init_vis.mac</code> before
+launching B1. Place the following command <b>before</b> <code>/run/initialize</code>:
+<div class="UIcommand">
+    /run/numberOfThreads 2
+</div>
+B1 reads this macro automatically when started interactively. The thread command is available only before
+initialization, so entering it at the already initialized <code>Idle&gt;</code> prompt is too late.
+For a batch run, put it before <code>/run/initialize</code> in the batch macro instead.
 
 <br/>
 
 
-Geant4 will initialize and will greet you with some output, the
-first lines should read:<br/>
+Geant4 initializes and prints its version banner. This example shows a multithreaded build of ###G4VERSION;
+a sequential build omits the multithreaded marker:
 
 <pre>
 ###G4STARTLOG1
@@ -31,14 +53,31 @@ first lines should read:<br/>
 <br/>
 
 <div class="warning">
-	G4 can be quite verbose, especially if you have enabled MT
-	support.
+    G4 can be quite verbose, especially if you have enabled MT
+    support.
 </div>
 
 <br/>
 
-If you receive error messages like <code>ERROR: G4VisCommandsViewerSet::SetNewValue: no current viewer</code> you can
-safely ignore them.<br/><br/>
+<h4>Choosing a Viewer</h4>
+
+B1 reads <code>init_vis.mac</code>, which initializes Geant4 and executes <code>vis.mac</code>.
+The <code>/vis/open</code> command in <code>vis.mac</code> selects a viewer automatically, using the configured
+application preference, <code>G4VIS_DEFAULT_DRIVER</code>, <code>~/.g4session</code> and the available drivers.
+To request the OpenGL viewer explicitly from a bash or zsh shell, use:
+<codeblock>
+    $ G4VIS_DEFAULT_DRIVER=OGL ./exampleB1
+</codeblock>
+Choose a driver listed among the registered graphics systems at startup.
+Within the Geant4 session, <code>/vis/list</code> lists the available systems.
+
+<div class="warning">
+    <strong>No current viewer:</strong> A viewer has not opened successfully. Check the preceding
+    <code>/vis/open</code> messages and whether the requested driver was compiled into Geant4.
+    For Qt or X11, check that a graphical display is available. Set the <code>/vis/open</code> line in
+    <code>vis.mac</code> to an available driver, for example <code>/vis/open OGL</code>, then execute
+    <code>/control/execute vis.mac</code> again. Without a graphical display, use the batch-mode exercise below.
+</div>
 
 
 <h4>If you use Qt:</h4>
@@ -47,17 +86,14 @@ A GUI window should pop up.
 <br/><br/>
 
 <img src="gui.png" width=###IMAGES_WIDTH/><br/><br/>
-You can type your command in the <code>Session:</code> field at the right-bottom of the window.
-You may also pick a command from the left side menu. <br/>
+You can type your command in the <code>Session:</code> field at the bottom right of the window.
+You may also pick a command from the menu on the left. <br/>
 
-Try 10 events and see trajectories.
+Run 10 events and inspect the trajectories.
 
-<codeblock>
-	<div class="UIcommand">
-	/run/beamOn 10 <br />
-	exit
-	</div>
-</codeblock>
+<div class="UIcommand">
+    /run/beamOn 10
+</div>
 
 <br/>
 
@@ -68,58 +104,97 @@ Try 10 events and see trajectories.
 A visualization window will appear with the geometry displayed.<br/><br/>
 
 <img src="vis.png" width=###IMAGES_WIDTH/><br/><br/>
-You will see Geant4 prompt on your terminal screen, where you can issue Geant4 commands. <br/>
-<br/>Try 10 events and see trajectories.
+You will see the Geant4 prompt in your terminal, where you can issue Geant4 commands. <br/>
+<br/>Run 10 events and inspect the trajectories.
 
 
-<codeblock>
-	<div class="UIcommand">
-	Idle&gt; /run/beamOn 10 <br />
-	Idle&gt; exit
-	</div>
-</codeblock>
-
-
-<br/><br/>
-<hr/>
-<br/>
-
-<ul>
-	<li>Refer to the presentations at this tutorial for UI interactivity.
-	</li>
-	<li>Take your time to familiarize with the Geant4 prompt (for example note
-		that the prompt has auto-complete, the <i>tab</i> key; history, with
-		up-down arrow keys).
-	</li>
-	<li>Try navigating the GUI help panel.</li>
-	<li>Familiarize with the help menu and its sub-menu levels. Can you
-		find where the <code>/run/beamOn</code> command is located? What is
-		the UI command to change the primary particle type?
-	</li>
-</ul>
-
-<br/>
-
-<h3><a class="content" id=ex3a>Exercise 3</a></h3>
-
-Compile a second exercise.
-Browse the <code>&lt;geant4&gt;</code>/examples/ directory and try
-a few examples.<br/>
-
-Compile/run them following the instructions of the previous exercises.<br/><br/>
-
-<div class="info">
-	Move to an appropriate directory before copying the second example.<br/>
-	<strong>Important:</strong>
-	Some examples may require additional libraries (e.g. GDML), thus may not
-	compile in this setup.
+<div class="UIcommand">
+    /run/beamOn 10
 </div>
 
 
 
+<ul>
+    <li>Refer to the presentations at this tutorial for UI interactivity.
+    </li>
+    <li>Familiarize yourself with the Geant4 prompt: use <i>Tab</i> for completion and the up/down arrow keys
+        for command history.
+    </li>
+    <li>Try navigating the GUI help panel.</li>
+    <li>Familiarize with the help menu and its sub-menu levels. Can you
+        find where the <code>/run/beamOn</code> command is located? What is
+        the UI command to change the primary particle type?
+    </li>
+</ul>
 
+<br/>
 
+<h4>Changing the Primary Particle</h4>
 
+Keep the interactive session open. Use the following Geant4 commands to compare equal numbers of gamma
+and proton events, changing the particle type and energy between runs:
+<div class="UIcommand">
+    /gun/particle gamma<br/>
+    /gun/energy 6 MeV<br/>
+    /run/beamOn 100<br/>
+    /gun/particle proton<br/>
+    /gun/energy 210 MeV<br/>
+    /run/beamOn 100
+</div>
 
+Compare the trajectories and record the deposited energy and absorbed dose for each run. In a
+multithreaded build, use the <code>End of Global Run</code> summary, which combines the worker results;
+<code>End of Local Run</code> summaries describe individual workers. The dose is the total for each run,
+not the dose per event, and fluctuates with the random sequence. A small sample may deposit little or
+no energy in the scoring volume.<br/><br/>
 
+When finished, close the interactive session before returning to shell commands:
+<div class="UIcommand">
+    exit
+</div>
 
+<h4>Running Without a GUI</h4>
+
+B1 also accepts a macro filename on the command line. From the <code>build</code> directory, run:
+<codeblock>
+    $ G4FORCENUMBEROFTHREADS=2 ./exampleB1 run1.mac
+</codeblock>
+
+With a macro argument, B1 executes that macro instead of opening an interactive session or reading
+<code>init_vis.mac</code>. The supplied <code>run1.mac</code> initializes Geant4, simulates five 6 MeV gamma
+events and then one 210 MeV proton event. It does not request a visualization window.<br/><br/>
+
+B1's default primary particle is a 6 MeV gamma. The macro changes the particle and energy with
+<code>/gun/particle</code> and <code>/gun/energy</code>.
+At the end of each run, look for the total energy deposited in the scoring volume, its mass and the
+<b>absorbed dose</b>, calculated as deposited energy divided by mass. These results confirm that events were
+processed; numerical values can vary with the random sequence and run configuration.
+
+<h3><a class="content" id=ex3a>Exercise 3</a></h3>
+
+Compile <code>basic/B2/B2a</code> as a second example. B2a models a target and a tracker, using a
+<b>sensitive detector</b> to record hits in its tracking chambers. Compare this with B1's scoring in
+user actions.<br/><br/>
+
+Return to your Hands On 1 working directory, copy B2a and build it in a separate directory:
+<codeblock>
+    $ cd "$G4TUTORIAL/HandsOn1"<br/>
+    $ mkdir B2a<br/>
+    $ cd B2a<br/>
+    $ cp -r "$G4TUTORIAL/install/share/Geant4/examples/basic/B2/B2a" source<br/>
+    $ cmake source -B build<br/>
+    $ cd build<br/>
+    $ make -j 4
+</codeblock>
+
+The executable is <code>exampleB2a</code>. Its <code>run1.mac</code> demonstrates particle tracking and hit
+output, changes detector materials, and applies a magnetic field. For an interactive session, omit
+<code>run1.mac</code>. With a multi-configuration generator, use <code>./Release/exampleB2a</code>.<br/><br/>
+
+Also browse <code>$G4TUTORIAL/install/share/Geant4/examples/</code> and try other examples.
+Read their README files for build instructions, available macros and expected output.
+
+<div class="info">
+    Some examples require additional support, such as GDML with Xerces-C, and may not compile with this
+    installation. Check each example's requirements before building it.
+</div>

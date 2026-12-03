@@ -1,14 +1,28 @@
+<details class="installation-option" id="ho1_g4DLI">
+<summary><h3>Option 3: Download precompiled libraries</h3></summary>
+<div class="installation-option-content">
 
-<h3><a class="content" id=ho1_g4DLI>Download pre-compiled libraries</a></h3>
-You may download binary images of pre-compiled Geant4 libraries for selected combinations of OS and compiler.
+The following packages target Geant4 ###G4VERSION for selected operating-system and compiler combinations.
+Choose a package matching your operating system, compiler and CPU architecture:
 <ul>
-	<li><a target="_new" href="###MACOSTARBALL">###MACOSCLANGVERSION</a></li>
-	<li><a target="_new" href="###LINUX9TARBALL">###LINUX9GCCVERSION</a></li>
-	<li> ###WINDOWSMSVCVERSION- <a target="_new" href="###WINDOWSEXE">.exe</a>
-		or <a target="_new" href="###WINDOWSZIP">.zip</a></li>
+	<li><a href="###MACOSTARBALL">###MACOSCLANGVERSION</a></li>
+	<li><a href="###LINUX9TARBALL">###LINUX9GCCVERSION</a></li>
 </ul>
-You also need to download necessary data files from <a target="_new" href="https://www.geant4.org/download/###G4VERSION.html">Geant4 download page</a>.
-<br/>
 
+On Apple Silicon, check whether the package contains <code>arm64</code> or <code>x86_64</code> libraries.
+Your application, Geant4 and external dependencies must use compatible architectures; an Intel package is
+not a native Apple Silicon build. The source-build instructions provide an alternative when no matching
+binary package is available.<br/><br/>
 
+For every platform, follow the package's installation notes and install its required runtime dependencies.
+In particular, Qt or X11 visualization may require libraries beyond Geant4 itself.<br/><br/>
 
+Download the matching physics datasets from the
+<a href="https://www.geant4.org/download/###G4VERSION.html">Geant4 download page</a>.
+Install the package under <code>$G4TUTORIAL/install</code>, or use the link described in
+<a href="#ho1_env">Setting the Environment</a> for an existing installation. Load the environment and check
+<code>geant4-config --version</code> and <code>geant4-config --check-datasets</code> where these Unix setup
+tools are provided. Use examples from the same Geant4 version as the installed libraries.
+
+</div>
+</details>

@@ -98,7 +98,7 @@ There are two separate concepts to grasp when scoring:
 
 <h4>Solution</h4>
 The macro <code>scoring.mac</code> shows all the UI commands needed
-in this exercise. It can be used directly by the <code>G4tut</code> executable to create the output file:<br/><br/>
+in this exercise. It can be used directly by the <code>G4tut</code> executable to create the output file:
 <codeblock>
 	$ ./G4tut scoring.mac
 </codeblock>
@@ -174,18 +174,20 @@ The macro file <code>draw.mac</code> shows how to draw scored
 quantities, in also shows how to draw slices using loops in UI
 commands.<br/>
 
-This macro should be executed after<code>scoring.mac</code>:<br/><br/>
+This macro should be executed after<code>scoring.mac</code>:
 
 <codeblock>
-	$ ./G4tut <br/>
-	<div class="UIcommand">
-		/control/execute scoring.mac <br/>
-		/control/execute draw.mac
-	</div>
+	$ ./G4tut
 </codeblock>
 
+In the Geant4 session:
+<div class="UIcommand">
+	/control/execute scoring.mac<br/>
+	/control/execute draw.mac
+</div>
 
-<br/><br/>
+
+
 
 
 <codeblock>

@@ -20,13 +20,13 @@ src/HandsOn1
 ├── convention.html
 ├── docker.html
 ├── first_example.html
+├── g4install.html
 ├── geant4_application.html
 ├── geant4_compilation.html
 ├── geant4_installation.html
 ├── introduction.html
 ├── navigation.html
-├── pre_compiled.html
-└── vm.html
+└── pre_compiled.html
 ```
 
 > [!Important]

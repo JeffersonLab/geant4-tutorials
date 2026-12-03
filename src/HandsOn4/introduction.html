@@ -1,6 +1,4 @@
-<hr/><h2><a class="content" id=ho4_intro></a></h2>
-
-<br/><br/><br/><br/><h1>Hands on 4: First physics measurements</h1>
+<h1 id="ho4_intro">Hands On 4: First Physics Measurements</h1>
 
 In this fourth hands-on you will learn:
 <ul>
@@ -25,19 +23,27 @@ In this fourth hands-on you will learn:
 	can be downloaded <a href="../HandsOn4-problem.tar.gz">here</a>.<br/>
 	For your reference, the complete solution
 	is also available <a href="../HandsOn4-solution.tar.gz">here</a>.<br/>
-	Copy the the tar ball to your local area.<br/><br/>
+	Copy the tarball to your local area.<br/><br/>
 </div>
 
 <br/>
 <hr/><br/>
 
-Un-tar the code, configure it with <code>cmake</code>, build it, and run it:<br/><br/>
+<div class="info">
+	Set <code>G4TUTORIAL</code> as described in
+	<a href="../HandsOn1/index.html#ho1_workspace">Hands On 1: Conventions</a>, then use the
+	<a href="../HandsOn1/index.html#ho1_env">Geant4 environment from Hands On 1</a>.
+	The commands below use <code>$G4TUTORIAL</code> for your working directory and
+	<code>$G4TUTORIAL/install</code> for the Geant4 installation.
+</div>
+
+Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 
 <codeblock>
-	$ cd &lt;tutorial&gt; #change to your working directory<br/>
+	$ cd "$G4TUTORIAL" #change to your working directory<br/>
 	$ tar xzf HandsOn4-problem.tar.gz<br/>
 	$ cd HandsOn4-problem<br/>
-	$ cmake .<br/>
+	$ cmake -DCMAKE_PREFIX_PATH="$G4TUTORIAL/install" .<br/>
 	$ make -j 2 -f Makefile<br/>
 	$ ./G4tut
 </codeblock>
@@ -51,8 +57,8 @@ Un-tar the code, configure it with <code>cmake</code>, build it, and run it:<br/
 <br/>
 
 <div class="info">
-	The code of this tutorial is a modified version of Geant4 example B5. You can review almost all concepts from this tutorial in the example that can be found under:
-	&lt;geant4&gt;/examples/basic/B5.
+	The code of this tutorial is a modified version of Geant4 example B5. You can review almost all
+	concepts from this tutorial in <code>$G4TUTORIAL/install/share/Geant4/examples/basic/B5</code>.
 </div>
 
 <br/>
@@ -70,7 +76,7 @@ partial shower shape) from the energy released in calorimeters.<br/><br/>
 
 <div class="info">
 	Geant4 does not provide/recommend specific utilities for the analysis operations
-	because these are strongly detector-specific. <br/
+	because these are strongly detector-specific. <br/>
 	However we do provide a light-weight histogramming and ntuple facility.<br/>
 	These are compatible
 	with AIDA and ROOT output format and they do not require any library
@@ -94,7 +100,7 @@ partial shower shape) from the energy released in calorimeters.<br/><br/>
 		</li>
 		<li><a href="http://root.cern.ch">ROOT</a> (HEP oriented)</li>
 		<li><a href="http://jas.freehep.org/jas3/">Java Analysis Studio 3</a>
-			(AIDA compliant tool with additional support for ROOT files, HEP orineted)
+			(AIDA compliant tool with additional support for ROOT files, HEP oriented)
 		</li>
 		<li><a href="http://piti118.github.io/babar_python_tutorial/">Better
 			Analysis Workflow with [I]Python</a> (HEP oriented, python based, includes

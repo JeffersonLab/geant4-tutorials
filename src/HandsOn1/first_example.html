@@ -1,63 +1,50 @@
-<h2><a class="content" id=ho1_example>Compiling the first example</a></h2>
-
-<h4>Setting the Environment</h4>
-
-Every time you want to compile or run an application using Geant4,
-<b>remember</b> to set up run-time environment variables.
 <br/>
-Use the appropriate script extension depending on your
-shell type, geant4.sh for bash family while geant4.csh for tcsh family.<br/><br/>
+<h2><a class="content" id=ho1_example>Compiling the First Example</a></h2>
 
-Also <b>remember</b> <code>&lt;tutorial&gt;</code> is the working directory and <code>&lt;geant4&gt;</code> is the directory where Geant4 is installed.<br/>
-You must replace this string with the appropriate directory path in your disk space.<br/><br/>
+The installed examples are in <code>$G4TUTORIAL/install/share/Geant4/examples/</code>.<br/><br/>
+Compiling Geant4 examples is quite easy. For example, to compile <code>advanced/CaTS</code>:
 
 <codeblock>
-	$ source <code>&lt;geant4&gt;</code>/install/bin/geant4.[c]sh<br/>
-	$ printenv | grep GEANT4
+	$ mkdir -p CaTS<br/>
+	$ cd CaTS<br/>
+	$ cmake $G4TUTORIAL/install/share/Geant4/examples/advanced/CaTS -B build<br/>
+	$ cd build<br/>
+	$ make -j 4
 </codeblock>
 
-<br/><br/>
+This would compile the example directly from the Geant4 source. In this tutorial we
+want to be able to modify the source code. Therefore, in these exercises we will copy the source code of the examples
+in our working directories.
 
-<div class="info">
-	<strong>Note:</strong> When using docker, run `bash` or `zsh` or `tcsh`. This will load,
-	the environment, and <code>&lt;geant4&gt;</code> is <code>$G4INSTALL/source</code>.
-	You will see this log:<br/><br/>
-	<codeblock>
-sh-5.2# bash<br/>
-Loading geant4/11.2.2<br/>
-  Loading requirement: .clhep/2.4.7.1 .xercesc/3.2.5 .qt/system<br/>
-	</codeblock>
-</div>
-
-
-<br/><hr/>
+<br/>
 
 <h3><a class="content" id="ex1a">Exercise 1</a></h3>
 
-Compile Example basic B1 provided with Geant4.
-Example code can be found at:
-
-<code>&lt;geant4&gt;</code>/examples/basic/B1. <br/><br/>
-
-This is an application that needs Geant4 libraries and headers to be compiled
-correctly, thus you will need to instruct cmake to
-use Geant4 from the location where it is installed.<br/><br/>
+Make sure the environment is set correctly and copy and compile the example:
 
 <codeblock>
-
-	$ cd &lt;tutorial&gt;<br/>
-	$ mkdir HandsOn1<br/>
-	$ cd HandsOn1<br/>
-	$ cp -r <code>&lt;geant4&gt;</code>/examples/basic/B1 .<br/>
-	$ cd B1<br/>
-	$ cmake .<br/>
-	$ make -j <i>2</i> -f Makefile<br/>
-	... some lines of output ...<br/>
+	$ cd "$G4TUTORIAL"<br/>
+	$ mkdir -p HandsOn1/B1<br/>
+	$ cd HandsOn1/B1<br/>
+	$ cp -r "$G4TUTORIAL/install/share/Geant4/examples/basic/B1" source<br/>
+	$ cmake source -B build<br/>
+	$ cd build<br/>
+	$ make -j 4
 </codeblock>
-<br/>
 
 <div class="success">
-	If you get the line: <code>[100%] Built target
-	exampleB1</code> everything worked as expected.
+	A successful build produces <code>exampleB1</code>; Makefile builds print
+	<code>[100%] Built target exampleB1</code>. Stay in <code>build</code> to run it: CMake copies the
+	initialization and run macros to this directory.
 </div>
 
+<code>-S source</code> selects the copied source, while <code>-B build</code> keeps generated files separate.
+<code>CMAKE_PREFIX_PATH="$G4TUTORIAL/install"</code> tells CMake where to find Geant4. If Geant4 is not found,
+confirm that this prefix contains <code>lib/cmake/Geant4/Geant4Config.cmake</code> or the corresponding
+<code>lib64/</code> path. Alternatively, set <code>Geant4_DIR</code> to the directory containing that file.
+<br/><br/>
+
+With a multi-configuration generator such as Xcode, the executable is in <code>build/Release/</code>.
+Keep the working directory at <code>build</code>, and use <code>./Release/exampleB1</code> instead of
+<code>./exampleB1</code> in the following instructions.
+On Windows, the executable has the <code>.exe</code> suffix.

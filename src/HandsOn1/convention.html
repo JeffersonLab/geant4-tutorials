@@ -1,23 +1,47 @@
 <h2><a class="content" id=ho1_conv>Conventions</a></h2>
 
-We are going to use Geant4 Version ###G4VERSION (Geant4 version numbers
-are expressed with the triplet of numbers: <i>Major.Minor.PatchLevel</i>).<br/><br/>
+We use Geant4 version ###G4VERSION.
+<br/><br/>
 
-<b>All the Hands On instructions of this week, we will use the following conventions:</b>
+<b>Throughout the hands-on sessions, we use the following conventions:</b>
 <ul>
-	<li>
-		<code>This font</code> represents shell input/output,
-		C++ code or file names.
-	</li>
-	<li> The lines that start with the character <code>$</code> represents
-		Linux shell commands that you have to type in while you are on the OS shell.
-	</li>
-	<li>
-		<code>&lt;tutorial&gt;</code> is the working directory.
-		You must replace this string with the appropriate directory path in your disk space.
-	</li>
-	<li>
-		Strings in parenthesis (<code>[</code> and <code>]</code>)
-		are optional.
-	</li>
+    <li>Command blocks contain shell or Geant4 commands. Use the <b>Copy commands</b> button
+        to copy them to the clipboard.
+    </li>
+    <li>Purple command blocks contain Geant4 commands. Enter these in the Geant4 UI session or a macro file.
+        Commands starting with <code>/</code>, such as <code>/run/beamOn</code>, use this format.
+        For example, these commands select the primary particle and energy in Geant4:
+        <div class="UIcommand">
+            /gun/particle gamma<br/>
+            /gun/energy 6 MeV
+        </div>
+    </li>
+    <li><code>G4TUTORIAL</code> is your working directory for all four hands-on sessions.
+        For a local source build, Geant4 sources are in <code>$G4TUTORIAL/source</code>,
+        build files are in <code>$G4TUTORIAL/build</code>, and the installation is in
+        <code>$G4TUTORIAL/install</code>. The installed examples are in
+        <code>$G4TUTORIAL/install/share/Geant4/examples/</code>.
+
+
+        <h4 id="ho1_workspace">Step 1: Set G4TUTORIAL, Your Working Directory</h4>
+
+        Choose a writable directory and set <code>G4TUTORIAL</code> in each terminal used for the tutorials.
+        The examples below use <code>$HOME/geant4-tutorial</code>; change this to your preferred full path.
+        For bash or zsh:
+        <codeblock>
+            $ export G4TUTORIAL="$HOME/geant4-tutorial"<br/>
+        </codeblock>
+
+        For csh or tcsh:
+        <codeblock>
+            $ setenv G4TUTORIAL "$HOME/geant4-tutorial"<br/>
+        </codeblock>
+
+        <h4 id="ho2_workspace">Step 2: Create the G4TUTORIAL dir</h4>
+
+        <codeblock>
+            mkdir -p "$G4TUTORIAL"
+        </codeblock>
+
+    </li>
 </ul>

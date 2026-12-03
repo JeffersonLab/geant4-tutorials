@@ -1,165 +1,362 @@
+:root {
+  --ink: #203341;
+  --muted: #526571;
+  --accent: #116b5c;
+  --line: #d8e2e6;
+  --surface: #f4f7f8;
+  --nav-height: 5rem;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+
+* {
+  box-sizing: border-box; }
+
+html {
+  scroll-padding-top: calc(var(--nav-height) + 1rem); }
+
 body {
-  font-family: Avenir, -apple-system, BlinkMacSystemFont, segoe ui, Roboto, helvetica neue, Arial, noto sans, sans-serif, apple color emoji, segoe ui emoji, segoe ui symbol, noto color emoji;
-  font-size: 1.1rem;
-  text-rendering: optimizeLegibility;
-  margin-left: 20px;
-  margin-right: 20px;
-  width: 98vw;
-  height: 100vh;
-  overflow: auto; }
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+  color: var(--ink);
+  background: #fff;
+  font-family: Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility; }
 
-.content {
-  padding-top: 60px;
-  margin-top: -60px; }
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  margin: 2rem 0 1rem; }
 
-.alternate tr:nth-child(odd) td {
-  background: #f8fafa; }
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: -0.025em; }
 
-a:link {
-  color: #1f8572; }
+h2 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.6rem;
+  font-size: 1.7rem; }
 
-/* visited link */
-a:visited {
-  color: #1f8572; }
+h3 {
+  font-size: 1.3rem; }
 
-/* mouse over link */
+h4 {
+  font-size: 1.1rem; }
+
+.installation-option {
+  margin: 1.25rem 0;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem; }
+
+.installation-option > summary {
+  padding: 1rem 1.25rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  list-style-position: inside;
+  cursor: pointer; }
+
+.installation-option > summary::marker {
+  color: var(--accent); }
+
+.installation-option > summary:hover {
+  background: #eaf4f0; }
+
+.installation-option > summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px; }
+
+.installation-option > summary h3 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500; }
+
+.installation-option[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0.4rem 0.4rem 0 0; }
+
+.installation-option-content {
+  padding: 1.25rem; }
+
+.installation-option-content > :first-child {
+  margin-top: 0; }
+
+.installation-option + br, .installation-option + br + hr {
+  display: none; }
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px; }
+
+a:not([href]) {
+  color: inherit; }
+
 a:hover {
-  color: #099f71;
-  text-decoration: none; }
+  text-decoration-thickness: 2px; }
 
-/* selected link */
-a:active {
-  color: #1f8572; }
+a:focus-visible {
+  outline: 3px solid #ba6400;
+  outline-offset: 4px;
+  border-radius: 2px; }
 
-a.site-title:hover {
-  color: #099f71;
-  background-color: #fdfdfd; }
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: #fff; }
 
-a.page-link:hover {
-  color: #099f71;
-  background-color: #fdfdfd; }
+.skip-link:focus {
+  position: fixed;
+  top: 0.5rem; }
+
+hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--line); }
+
+li + li {
+  margin-top: 0.35rem; }
+
+img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle; }
 
 code {
-  font-family: 'Menlo', Courier, monospace;
-  background-color: #f2f2f2;
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-  border: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  color: #112; }
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+  background: #edf2f4;
+  font-family: var(--mono);
+  font-size: 0.9em; }
 
-codeblock, pre {
+codeblock, pre, .UIcommand {
   display: block;
-  font-family: 'Verdana', Courier, monospace;
-  background-color: #f2f2f2;
-  padding: 10px;
-  border-radius: 4px;
-  border: 1px solid #000;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-  color: #112; }
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem 1.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.9em;
+  line-height: 1.6;
+  overflow-wrap: normal;
+  tab-size: 4; }
 
-.topnav {
-  overflow: hidden;
-  background-color: #333;
-  padding-top: 60px;
-  margin-top: -60px; }
+codeblock code, pre code, .UIcommand code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit; }
 
-.topnav a {
-  float: left;
-  color: #f2f2f2;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-  font-size: 17px; }
+.command-example {
+  position: relative;
+  margin: 0.5rem 0 1rem; }
 
-.topnav a:hover {
-  background-color: #ddd;
-  color: black; }
+.command-example > codeblock, .command-example > pre, .command-example > .UIcommand {
+  margin: 0;
+  padding-top: 2.5rem; }
 
-/* The sticky class is added to the navbar with JS when it reaches its scroll position */
-.sticky {
+.copy-commands {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  display: block;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer; }
+
+.copy-commands:hover, .copy-commands:focus-visible {
+  border-color: var(--accent);
+  background: #eaf4f0; }
+
+.copy-commands:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px; }
+
+.geant4-example > .copy-commands {
+  border-color: #d9cce4;
+  background: #f4eff8;
+  color: #795391; }
+
+.geant4-example > .copy-commands:hover, .geant4-example > .copy-commands:focus-visible {
+  border-color: #795391;
+  background: #ece2f3;
+  outline-color: #795391; }
+
+.clipboard-buffer {
   position: fixed;
   top: 0;
-  width: 100%; }
+  left: -9999px; }
 
-/*
-Add some top padding to the page content to prevent sudden quick movement
-(as the navigation bar gets a new position at the
-top of the page (position:fixed and top:0)
-*/
-.sticky + .content {
-  padding-top: 60px;
-  margin-top: -60px; }
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--surface); }
+
+.topnav a {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.3rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none; }
+
+.topnav a:hover, .topnav a:focus-visible {
+  background: #eaf4f0;
+  color: var(--accent);
+  text-decoration: underline; }
+
+.topnav a:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -3px; }
+
+.page-header {
+  padding: 2rem 0 1rem;
+  border-bottom: 2px solid var(--accent); }
 
 .color-box {
-  border: 6px solid #f2f2f2;
-  padding: 20px;
-  background-color: #333;
-  margin: auto;
-  width: 70%;
-  font-size: 24px;
-  line-height: 2.5; }
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 3rem; }
 
 .color-box a {
-  text-decoration: none;
-  color: #f2f2f2; }
+  display: block;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none; }
 
 .color-box a:hover {
-  background-color: #ddd;
-  color: #333; }
+  border-color: var(--accent);
+  background: #eaf4f0;
+  text-decoration: underline; }
 
-table th {
-  background-color: #fdfdfd;
-  border: 1px solid #fdfdfd;
-  border-bottom-color: #e1e1e1; }
+table {
+  display: block;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-collapse: collapse; }
 
-table td {
-  border: 1px solid #fdfdfd;
-  background-color: #e1e1e1; }
+table th, table td {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  text-align: left; }
 
-.alternate td {
-  border: 1px solid #888; }
+table th, .alternate tr:nth-child(odd) td {
+  background: var(--surface); }
+
+.danger, .success, .info, .warning, .lecture {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid;
+  border-radius: 0 0.5rem 0.5rem 0; }
 
 .danger {
-  background-color: #ffdddd;
-  border-left: 6px solid #f44336;
-  padding: 20px; }
+  background: #fff0ef;
+  border-color: #b33229; }
 
 .success {
-  background-color: #ddffdd;
-  border-left: 6px solid #04AA6D;
-  padding: 20px; }
+  background: #eaf4ef;
+  border-color: #237347; }
 
 .info {
-  background-color: #e7f3fe;
-  border-left: 6px solid #2196F3;
-  padding: 20px; }
-
-.tbmodified {
-  background-color: #fcfcfc;
-  border-left: 2px dotted #ea63b2;
-  padding: 10px;
-  color: #ea2817; }
-
-.filename {
-  background-color: #adaaaa;
-  border-left: 6px solid #090808;
-  padding-left: 15px;
-  padding-top: 10px;
-  padding-bottom: 10px; }
+  background: #edf4fa;
+  border-color: #28658b; }
 
 .warning {
-  background-color: #ffffcc;
-  border-left: 6px solid #ffeb3b;
-  padding: 20px; }
-
-.UIcommand {
-  background-color: #fff2ff;
-  padding-left: 35px; }
+  background: #fff7e5;
+  border-color: #a36b09; }
 
 .lecture {
-  background-color: #f2ccf2;
-  border-left: 6px solid #ff00ff;
-  padding: 20px; }
+  background: #f4eff8;
+  border-color: #795391; }
+
+.tbmodified {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #b33229;
+  background: #fff6f5;
+  color: #a12620; }
+
+.filename {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600; }
+
+.UIcommand {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-left: 3px solid #795391;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #f4eff8; }
+
+.site-footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem; }
+
+@media (max-width: 48rem) {
+  body {
+    padding: 0 1rem 2rem;
+    font-size: 1rem; }
+
+  .topnav {
+    flex-wrap: nowrap;
+    overflow-x: auto; }
+
+  .topnav a {
+    flex: 0 0 auto; }
+
+  codeblock, pre {
+    padding: 1rem 1.25rem; } }
+@media print {
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 11pt; }
+
+  .topnav, .skip-link, .copy-commands {
+    display: none; }
+
+  codeblock, pre, .UIcommand {
+    overflow: visible;
+    white-space: pre-wrap; }
+
+  .command-example > codeblock, .command-example > pre, .command-example > .UIcommand {
+    padding-top: 1.25rem; }
+
+  h1, h2, h3, h4 {
+    break-after: avoid; } }
 
 /*# sourceMappingURL=main.css.map */

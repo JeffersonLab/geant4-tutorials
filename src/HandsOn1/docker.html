@@ -1,97 +1,96 @@
-<h3><a class="content" id=ho1_g4D>Using Docker</a></h3>
+<details class="installation-option" id="ho1_g4D">
+<summary><h3>Option 2: Using Docker</h3></summary>
+<div class="installation-option-content">
 
-<a href="https://docs.docker.com"> Docker </a> is a tool designed to make it easier to run applications by using containers.
-Containers allow a developer to package up an application with all of the parts it needs,
-such as libraries and other dependencies, and ship it all out as one package.
+<p>The <a href="https://github.com/gemc/g4install#option-2-docker">g4install Docker images</a> include
+Geant4 ###G4VERSION, ROOT, dependencies and build tools. They are published in the
+<a href="https://github.com/gemc/g4install/pkgs/container/g4install">GitHub Container Registry</a>.</p>
 
-Docker is available for Linux, Windows and MacOS. You can find the installation instructions
-for your OS <a href="https://docs.docker.com/install/">here</a>.<br/><br/>
+<h4>Step 1: Choose an image</h4>
 
-We have the following  docker images with Geant4 ###G4VERSION installed:
+<p>Install and start <a href="https://docs.docker.com/desktop/">Docker Desktop</a> on your host.
+The commands below use the Ubuntu image <code>###DOCKERIMAGEUBUNTU2404</code>.</p>
 
-<ul>
-	<li>###DOCKERIMAGEFEDORA36</li>
-	<li>###DOCKERIMAGEFEDORA40</li>
-	<li>###DOCKERIMAGEUBUNTU</li>
-	<li>###DOCKERIMAGEALMA</li>
-</ul>
+<table>
+	<thead><tr><th scope="col">Image</th><th scope="col">Modes</th><th scope="col">Architectures</th></tr></thead>
+	<tbody>
+		<tr><td><code>###DOCKERIMAGEUBUNTU2404</code></td><td>Batch + noVNC</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEUBUNTU2604</code></td><td>Batch + noVNC</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEFEDORA44</code></td><td>Batch + noVNC</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEALMA94</code></td><td>Batch + noVNC</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEALMA10</code></td><td>Batch only</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEDEBIAN13</code></td><td>Batch + noVNC</td><td>amd64, arm64</td></tr>
+		<tr><td><code>###DOCKERIMAGEARCH</code></td><td>Batch + noVNC</td><td>amd64 only</td></tr>
+	</tbody>
+</table>
 
-You can pull one by running the following command (note, you only need to pull once):<br/><br/>
-
-<codeblock>
-	$ docker pull ###DOCKERIMAGEFEDORA
-</codeblock>
-
-<br/>
-
-A good way to use this image is to create a directory on your local machine
-to share with the container (we'll use <code>~/mywork</code> as an example). This way you can edit your work
-on your local machine and run it in the container.
-<br/><br/>
-
-<codeblock>
-	$ mkdir ~/mywork
-</codeblock>
-
-<br/>
-
-Run the image in batch mode or interactively, mounting <code>~/mywork</code> and making it available as <code>/usr/local/mywork</code>.
-Here is how:
-
-<br/>
-
-<h4>Run in Batch Mode:</h4>
-
-Notice in batch mode you will not be able to run Geant4 examples/applications with GUIs.<br/><br/>
+<p>Docker selects the image matching your host architecture. The standard Ubuntu, Fedora, AlmaLinux and
+Debian tags support both Intel/AMD and ARM hosts, including Apple Silicon.
+The Arch Linux image supports amd64 only.</p>
 
 <codeblock>
-	$ docker run --platform linux/amd64 -it --rm -v ~/mywork:/usr/local/mywork ###DOCKERIMAGEFEDORA bash
+	$ docker pull ###DOCKERIMAGEUBUNTU2404
 </codeblock>
-<br/>
-<div class="info">
-	In batch mode the environment will load automatically and you will see this prompt:<br/><br/>
-	<codeblock>
-		[root@8eec32cdb4ea local]#<br/>
-	</codeblock>
-	<br/>
-	You are now inside the container, and can run Geant4 examples/applications w/o GUIs.
-	When you are done, type <code>exit</code> to leave the container.
+
+<h4>Step 2: Create a persistent work directory</h4>
+
+<p>Create a directory on the host for your sources, builds and results:</p>
+<codeblock>
+	$ mkdir -p "$HOME/geant4-tutorial"
+</codeblock>
+
+<p>The commands below mount <code>$HOME/geant4-tutorial</code> from the host at
+<code>/root/geant4-tutorial</code> inside the container and start there. They set <code>G4TUTORIAL</code>
+to <code>/root/geant4-tutorial</code> for the following exercises. Files remain in
+<code>~/geant4-tutorial</code> on the host after the container exits, including when using <code>--rm</code>.
+Restart with the same mount to access them again.</p>
+
+<h4>Step 3: Start a terminal shell</h4>
+
+<p>Run this command on the host to start an interactive login shell without a graphical desktop:</p>
+<codeblock>
+	$ docker run --rm -it \<br/>
+	&nbsp;&nbsp;-v "$HOME/geant4-tutorial:/root/geant4-tutorial" -w /root/geant4-tutorial \<br/>
+	&nbsp;&nbsp;-e G4TUTORIAL=/root/geant4-tutorial \<br/>
+	&nbsp;&nbsp;###DOCKERIMAGEUBUNTU2404 bash -li
+</codeblock>
+
+<p>The image loads the Geant4 environment automatically. Check the working directory and installation
+inside the container:</p>
+<codeblock>
+	$ echo "$G4TUTORIAL"<br/>
+	$ geant4-config --version
+</codeblock>
+
+<p>Inside the container, <code>G4TUTORIAL</code> is <code>/root/geant4-tutorial</code>.
+Use <code>cd "$G4TUTORIAL"</code> to return to your working directory.</p>
+
+<p>Continue to <a href="#ho1_env">Setting the Environment</a> in this shell. After building B1, run
+<code>./exampleB1 run1.mac</code> from its build directory for batch operation.
+Type <code>exit</code> to stop the shell and container.</p>
+
+<h4>Alternatively: Start a graphical desktop</h4>
+
+<p>Use a noVNC-capable image to run Geant4 with a GUI. On the host, run:</p>
+<codeblock>
+	$ docker run --rm -it \<br/>
+	&nbsp;&nbsp;-v "$HOME/geant4-tutorial:/root/geant4-tutorial" -w /root/geant4-tutorial \<br/>
+	&nbsp;&nbsp;-e G4TUTORIAL=/root/geant4-tutorial \<br/>
+	&nbsp;&nbsp;-p 127.0.0.1:6080:6080 \<br/>
+	&nbsp;&nbsp;-e X11VNC_PASSWORD=change-me \<br/>
+	&nbsp;&nbsp;-e GEOMETRY=1920x1200 \<br/>
+	&nbsp;&nbsp;###DOCKERIMAGEUBUNTU2404
+</codeblock>
+
+<p>Open <a href="http://localhost:6080">http://localhost:6080</a> in your host browser, connect to the desktop
+and enter the password configured by <code>X11VNC_PASSWORD</code>.
+The published browser port is available only on your own computer.</p>
+
+<p>Use a terminal inside the desktop to compile and launch the examples with visualization.
+The same mount and <code>G4TUTORIAL</code> setting keep these files available to both the shell and desktop routes.
+AlmaLinux's batch-only image does not provide a graphical desktop.</p>
+
+<p>Press <code>Ctrl+C</code> in the host terminal to stop the desktop container.</p>
+
 </div>
-
-<h4>Run Interactively:</h4>
-
-Running the container interactively and accessing it throug a web browser is a good way to run Geant4 examples/applications with GUIs.<br/><br/>
-
-<codeblock>
-	$ docker run --platform linux/amd64 -it --rm -p 8080:8080 -v ~/mywork:/usr/local/mywork ###DOCKERIMAGEFEDORA
-</codeblock>
-<br/>
-
-<div class="warning">
-On some MacOS systems with M[1,2,3] CPU, you may need to disable the "Use Rosetta" option for docker to run properly.
-</div>
-
-<br/>
-
-<div class="info">
-	In interactive mode a prompt will not appear, but the following message will be displayed:<br/><br/>
-	<codeblock>
-		Browse to:<br/>
-		http://localhost:8080/vnc.html<br/>
-	</codeblock>
-	<br/>
-	Navigate to the URL in your web browser to access the container's desktop environment. You will
-	see this image:<br/><br/>
-	<td><img src="docker_no_vnc.png" width=###IMAGES_WIDTH/></td>
-	<br/> <br/>
-
-	Click the connect button to access the container's desktop environment. You will be able to run Geant4 examples/applications with GUIs:
-	<br/><br/>
-
-	<td><img src="docker_screen.png" width=###IMAGES_WIDTH/></td>
-	<br/><br/>
-	When you are done, CNTRL-C in the terminal to stop the container.
-
-
-</div>
-<br/><br/>
+</details>

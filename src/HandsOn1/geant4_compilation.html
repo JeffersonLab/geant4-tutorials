@@ -1,227 +1,167 @@
-<h3><a class="content" id=ho1_g4SbyS>Step-by-step Compilation</a></h3>
+<details class="installation-option" id="ho1_g4SbyS">
+<summary><h3>Option 1: Step-by-step compilation</h3></summary>
+<div class="installation-option-content">
 
 <h4>Dependencies</h4>
 
-With its basic installation options Geant4 Version ###G4VERSION does not
-have external dependencies, except a recent version of <a href="http://www.cmake.org">cmake</a><sup><a id="fn-1" href="#1">1</a></sup>
-.<br/>
+See the official
+<a href="https://geant4-userdoc.web.cern.ch/UsersGuides/InstallationGuide/html/index.html">
+Geant4 Installation Guide</a> for platform requirements and installation details.
 
+Geant4 ###G4VERSION requires a compiler and standard library supporting <b>C++17</b>, and
+<a href="https://cmake.org">CMake</a> ###MINCMAKEVERSION or newer.
+The compiler baselines are:
+<ul>
+	<li>Linux: GCC ###MINGCCVERSION or newer.</li>
+	<li>macOS: Apple Clang ###MINAPPLECLANGVERSION or newer,
+		with the Xcode Command Line Tools installed.</li>
+	<li>Windows: Visual Studio ###MINVISUALSTUDIOVERSION (Community edition or higher).</li>
+</ul>
+See the
+<a href="https://geant4-userdoc.web.cern.ch/UsersGuides/InstallationGuide/html/gettingstarted.html">
+installation prerequisites</a> for the supported platforms and compiler configurations.<br/><br/>
 
+On Linux and macOS, the default configuration also requires the Expat library and its development headers.
+If these are unavailable, select Geant4's bundled copy with <code>-DGEANT4_USE_SYSTEM_EXPAT=OFF</code>.
+CLHEP is bundled by default. Qt and X11/OpenGL development packages are needed only when their respective
+interfaces are enabled.<br/><br/>
 
-<br/>
-Geant4 version ###G4VERSION contains <a href="https://en.wikipedia.org/wiki/C%2B%2B11">C++11</a>
-code, this means that the compiler needs to support this standard.
-With recent versions of Linux this is the default,
-but you may need to manually install and setup a compiler in some cases.<br/>
-Refer to the <a href="http://geant4-userdoc.web.cern.ch/geant4-userdoc/UsersGuides/InstallationGuide/html/index.html">Geant4 installation guide</a>
-for additional information, including the list of supported compilers.
-
-<p class="footnote"><small>
-<sup><a id="1" href="#fn-1">1</a></sup>
-The role of cmake is to automatically create
-<i>Makefiles</i> (or project files for IDEs) based on
-options that can be specified based on your own environments.<br/>
-
-We will show how to use cmake via command line options, but a
-menu-based version of cmake exists (type <i>ccmake</i> instead of
-<i>cmake</i>) and for some platforms also a GUI is available
-(<i>cmake-gui</i>). Geant4 Version ###G4VERSION requires cmake version at least ###MINCMAKEVERSION.<br/>
-</small></p>
+CMake generates Makefiles or project files from your selected configuration options.
+We use its command-line interface here; <code>ccmake</code> and <code>cmake-gui</code> provide alternative
+configuration interfaces where available.
 
 <h4>Visualization and GUI</h4>
 
-We will also describe how to
-setup and use the interactive graphical user interface (GUI) based on
-<a href="https://qt.io">Qt</a>.<br/>
+For the graphical user interface, we use <a href="https://qt.io">Qt</a> ###QTVERSION.
+Install the Qt development packages, including OpenGLWidgets for Qt6.
+The option <code>-DGEANT4_USE_QT=ON</code> selects Qt6 by default.
+Qt5 is a <b>deprecated legacy fallback</b> for systems or applications that cannot use Qt6.
+Only in that case, keep <code>-DGEANT4_USE_QT=ON</code> and also add
+<code>-DGEANT4_USE_QT_QT5=ON</code>.<br/><br/>
 
-We use Qt version ###QTVERSION. Many Linux distributions already have a pre-installed version of Qt. It is relatively easy to
-manually install Qt on a Linux or Mac system, but we will not cover
-this step in this tutorial. <br/>
-
-This component is optional, if you do not want to use Qt, simply skip the Qt options during
-configuration. <b>None of exercises require GUI interfaces to be completed.</b><br/><br/>
-
-<div class="warning">
-	If you do not have Qt or do not want to use it, the examples in
-	this tutorial will fall back to simple OpenGL graphics. In such a case
-	to enable OpenGL graphics, use
-	<code>-DGEANT_USE_OPENGL_X11=ON</code> when configuring G4 with
-	<i>cmake</i>. <br/> While for Linux this should not be a problem, it could
-	have issues on Mac systems. If this fail, contact us.
-</div>
-
-<h4>Multi-threading</h4>
-Starting with Geant4 Version 11 series, we introduced event level parallelism via
-tasking mechanism. This means that we will develop a parallel application
-that will simulate events using multiple number of available cores of your machine.<br/>
-
-This is an optional component, by default it is on, but if you do not want to enable MT you can still follow the exercises
-as they are, since the code is also compatible with the sequential
-version of Geant4.<br/>
-
-
-<h4>Step 0: Obtain the Geant4 code</h4>
-After downloading and un-packing Geant4 tarball
-(<code>geant4-v###G4VERSION.tar.gz</code>) in an empty working
-directory, you also need to
-create <i>build</i> and <i>install</i> directories where the compilation of Geant4 is
-performed, and resulted Geant4 libraries and related scripts are installed,
-respectively: cmake uses <a href="https://gitlab.kitware.com/cmake/community/-/wikis/FAQ">out of source builds</a>.
-
-<br/><br/>
-
-<codeblock>
-	$ cd &lt;tutorial&gt<br/>
-	$ wget http://cern.ch/geant4-data/releases/geant4-v###G4VERSION.tar.gz<br/>
-	$ tar zxpf geant4-v###G4VERSION.tar.gz<br/>
-	$ mkdir build install<br/>
-	$ ls<br/>
-	build geant4-v###G4VERSION geant4-v###G4VERSION.tar.gz install<br/>
-</codeblock>
-
-
-<h4>Step 1: Configuration</h4>
-In the following we assume you are using a Linux machine. For Mac users there
-are little differences, except that you will rely on the system compiler (clang) and cannot set an
-alternative compiler (in an easy way).<br/><br/>
-
-Let's configure Geant4:<br/><br/>
-
-<codeblock>
-	$ cd build<br/>
-	$ cmake -DCMAKE_INSTALL_PREFIX=../install -DGEANT4_INSTALL_DATA=ON -DGEANT4_USE_QT=ON -DGEANT4_USE_OPENGL_X11=ON ../geant4-v###G4VERSION<br/>
-</codeblock>
-<br/>
-
-<br/>
+Qt is optional. <b>The exercises can also be completed in batch mode without a GUI.</b>
+The Qt build does not require the separate X11 visualization option.
 
 <div class="info">
-	<strong>Notes:</strong>
+	For an X11 OpenGL viewer without Qt, configure with <code>-DGEANT4_USE_OPENGL_X11=ON</code>.
+	This requires X11/OpenGL development packages and a working display server. On macOS, the X11 backend
+	also requires XQuartz; a Qt-only build does not require XQuartz.
+	If no graphical viewer is available, follow the batch-mode instructions below.
+</div>
+
+<h4>Multithreading</h4>
+
+Event-level multithreading was introduced in Geant4 ###MTINTROVERSION;
+the tasking run manager followed in ###TASKINGINTROVERSION.
+Multithreading is enabled by default. In a multithreaded build, B1 selects the tasking run manager and can
+simulate events using multiple CPU cores. The exercises also work with a sequential build.<br/><br/>
+
+See <a href="#ho1_threads">Choosing the Number of Threads</a> for runtime controls.
+
+<h4>Step 0: Obtain the Geant4 code</h4>
+
+Download and unpack the source tarball in your working directory,
+then rename the extracted directory to <code>source</code>.
+Create separate <code>build</code> and <code>install</code> directories for the Geant4 build and installation:
+
+<codeblock>
+	$ cd "$G4TUTORIAL"<br/>
+	$ wget https://cern.ch/geant4-data/releases/geant4-v###G4VERSION.tar.gz<br/>
+	$ tar zxpf geant4-v###G4VERSION.tar.gz<br/>
+	$ mv geant4-v###G4VERSION source<br/>
+	$ mkdir build install<br/>
+	$ ls<br/>
+	build geant4-v###G4VERSION.tar.gz install source<br/>
+</codeblock>
+
+If you already have a matching Geant4 source checkout, place it at
+<code>$G4TUTORIAL/source</code> and skip the download, extraction and rename steps.
+A development checkout may report a reference tag rather than a final release tag.
+
+<h4>Step 1: Configuration</h4>
+
+The following commands use bash or zsh on Linux or macOS. CMake selects the build-system generator.
+Use the <code>G4TUTORIAL</code> directory set in <a href="#ho1_workspace">Conventions</a>.
+Configure Geant4 with Qt6 and automatic installation of its required datasets:
+
+<codeblock>
+    $ cd "$G4TUTORIAL" <br/>
+	$ cmake -S "$G4TUTORIAL/source" -B "$G4TUTORIAL/build" \<br/>
+	&nbsp;&nbsp;-DCMAKE_INSTALL_PREFIX="$G4TUTORIAL/install"  \<br/>
+	&nbsp;&nbsp;-DGEANT4_INSTALL_DATA=ON -DGEANT4_USE_QT=ON
+</codeblock>
+
+<div class="info">
+	<strong>Configuration notes:</strong>
 	<ul>
-		<li>If you have Qt6, ADD (do not replace) <code>-DGEANT4_USE_QT_QT6=ON</code> instead of <code>-DGEANT4_USE_QT=ON</code>.
-		</li>
-		<li>If you do not have <i>wget</i> you may download the Geant4 tar ball from <a href="https://geant4.web.cern.ch/support/download">Geant4 download page</a>.
-			You may also download the source code from <a target="_new" href="https://gitlab.cern.ch/geant4/geant4/-/releases/v###G4VERSION">
-				CERN GitLab</a> or <a target="_new" href="https://github.com/Geant4/geant4/releases">GitHub</a>.
-		</li>
-		<li>Instead of <i>cmake</i>, you may use <i>ccmake</i> to configure build options one by one. With <i>ccmake</i> you may also easily configure, for example, where data files are stored.
-		</li>
-		<li>If you have an old version of Linux with a default compiler with a version &lt;4.8.2,
-			type <code>gcc --version</code> to get the compiler version, you need to have installed
-			an alternative more recent compiler. For example if you have a CentOS 6 or Scientific Linux 6
-			distributions you need to manually install a recent compiler. After doing that you need
-			to prepend to the <code>cmake</code> line: <code>CC=gcc CXX=g++</code> and make sure that
-			gcc and g++ binaries are the correct one.<br/>
-			Replace <code>gcc</code> and <code>g++</code> with your alternative compiler if you have one
-			and you want to use it
-			(e.g. <code>icc</code> and <code>icpc</code> for Intel C compiler).<br/>
-		</li>
+		<li><code>-S</code> selects the source directory and <code>-B</code> selects the separate build
+			directory. <code>CMAKE_INSTALL_PREFIX</code> places the installation under
+			<code>$G4TUTORIAL/install</code>.</li>
+		<li>For a build without Qt, omit <code>-DGEANT4_USE_QT=ON</code>. Add
+			<code>-DGEANT4_USE_OPENGL_X11=ON</code> only if you want the separate X11 viewer.</li>
+		<li>For the deprecated Qt5 fallback, keep <code>-DGEANT4_USE_QT=ON</code>
+			and add <code>-DGEANT4_USE_QT_QT5=ON</code>.</li>
+		<li>If Qt is not found, add <code>-DCMAKE_PREFIX_PATH="&lt;qt-install-prefix&gt;"</code>,
+			using the actual Qt installation prefix for your platform.</li>
+		<li>To use a different compiler, set <code>CC</code> and <code>CXX</code> to its executables before the
+			first configuration. Use a fresh build directory when changing compilers.</li>
+		<li>Without <code>wget</code>, download the source archive using the
+			<a href="https://geant4.web.cern.ch/support/download">Geant4 download page</a>,
+			<a href="https://gitlab.cern.ch/geant4/geant4/-/releases/v###G4VERSION">CERN GitLab</a> or
+			<a href="https://github.com/Geant4/geant4/releases">GitHub</a>.</li>
 	</ul>
 </div>
 
-<br/>
-
-If everything goes as expected <Code>cmake</code> will work
-few seconds on the configuration. The last lines should read:<br/><br/>
+After configuration, the last lines should resemble:
 <codeblock>
 	-- Configuring done<br/>
 	-- Generating done<br/>
-	-- Build files have been written to: &lt;tutorial&gt/build<br/>
-</codeblock><br/>
-
-<div class="info">
-	<strong>Additional Notes and configuration options:</strong>
-	<ul>
-		<li> If you do not want to use Qt, remove the <code>-DGEANT4_USE_QT=ON</code> option. If you want
-			multi-threaded support to be removed, add <code>-DGEANT4_BUILD_MULTITHREADED=OFF</code>.
-		</li>
-		<li> If you disable Qt it is recommended to leave OpenGL with:
-			<code>-DGEANT4_USE_OPENGL_X11=ON</code>.
-		</li>
-		<li>
-			With Mac OS X you need XQuartz to be properly installed beforehand to use OPENGL_X11 option.
-		</li>
-		<li>
-			If you have installed Qt manually, and you are using Qt ###QTVERSION, you may need to
-			add: <code>-DCMAKE_PREFIX_PATH=&lt;where-qt-is-installed&gt;/###QTVERSION/gcc_64</code>
-			to cmake options if Qt is not found (you may need to adjust the path).
-		</li>
-		<li>Refer to the <a href="http://geant4-userdoc.web.cern.ch/geant4-userdoc/UsersGuides/InstallationGuide/html/index.html">
-			installation manual</a> for a complete list of installation options. There are many more options available.
-		</li>
-		<li>If you already have installed Geant4 databases somewhere in your
-			system, you can avoid downloading the same library by adding
-			<code>-DGEANT4_INSTALL_DATADIR=<i>where-the-dbs-are</i></code>.
-		</li>
-		<li>If you receive an error about
-			EXPAT libraries, you can disable them with <code>-DGEANT4_USE_SYSTEM_EXPAT=OFF</code>.
-		</li>
-		<li>If you want to use an already installed version of CLHEP,
-			instead of using the Geant4 internal one, you can specify that via the option:
-			<code>-DGEANT4_USE_SYSTEM_CLHEP=OFF</code>. You may need to specify
-			where to find CLHEP (see installation manuals).
-		</li>
-		<li>If you want to use an IDE you can specify the
-			option <code>-G&lt;ide-type-goes-here&gt;</code> (run cmake without options to see a list of
-			supported IDEs on your system. For example
-			<ul>
-				<li>
-					on Mac OS X with Xcode: <code>cmake -GXcode [...]</code></li>
-				<li>forKDevelop3 support: <code>-GKDevelop3</code></li>
-				<li>for Eclipse: <code>cmake -G"Eclipse CDT4 - Unix Makefiles" [...]</code></li>
-			</ul>
-			In such a case instead
-			of makefiles cmake will create project files for that IDE.
-		</li>
-	</ul>
-</div>
-
-<br/>
-
-<h4>Step 2: Compilation</h4>
-Compile Geant4, on a multi-core system with <i>N</i> cores you can
-substantially speedup compilation. In the build directory:<br/><br/>
-
-<codeblock>
-	$ make -j <i>N</i> #or gmake -j <i>N</i><br/>
-	$ make install<br/>
+	-- Build files have been written to: $G4TUTORIAL/build<br/>
 </codeblock>
 
-<br/>
-
 <div class="info">
-	<strong>Notes:</strong>
+	<strong>Additional options:</strong>
 	<ul>
-		<li>
-			If not sure how many cores you have, try one of the following commands:
-			<codeblock>
-				$ cat /proc/cpuinfo | grep processor | wc -l<br/>
-				$ getconf _NPROCESSORS_ONLN
-			</codeblock>
-			If still unsure, use <code>-j 2</code>.
-		</li>
-		<li>
-			You can have a verbose compilation (for example to see the exact
-			compilation options) using <code>make VERBOSE=1 -j <i>N</i></code>.
-		</li>
-
+		<li>To reuse existing datasets, set <code>-DGEANT4_INSTALL_DATADIR="&lt;data-directory&gt;"</code>.
+			Geant4 installs any missing datasets when <code>GEANT4_INSTALL_DATA</code> is enabled.
+			Existing datasets must have the versions required by your Geant4 installation.</li>
+		<li>To use bundled Expat, add <code>-DGEANT4_USE_SYSTEM_EXPAT=OFF</code>.
+			This selects the bundled library; it does not disable Expat support.</li>
+		<li>To use an external CLHEP installation, add <code>-DGEANT4_USE_SYSTEM_CLHEP=ON</code>.
+			Use <code>CLHEP_ROOT_DIR</code> to locate it if necessary. Otherwise, keep the bundled default.</li>
+		<li>See the
+			<a href="https://geant4-userdoc.web.cern.ch/UsersGuides/InstallationGuide/html/index.html">installation
+			guide</a> for the complete configuration options.</li>
 	</ul>
 </div>
 
-<br/>
+<h4>Step 2: Compilation</h4>
 
-After Geant4 has been compiled and installed the content of the
-&lt;tutorial&gt;/install directory should contain the directories:
-<codeblock>bin data include lib[64]</codeblock><br/>
+Build and install Geant4 using CMake, regardless of the selected build-system generator:
+<codeblock>
+    $ cd "$G4TUTORIAL/build" <br/>
+    $ make -j8 <br/>
+    $ make install <br/>
+</codeblock>
+
+<div class="info">
+	Use <code>getconf _NPROCESSORS_ONLN</code> to check the available CPU count on Linux or macOS.
+	Adjust <code>-j 8</code> to select the number of build jobs. Add <code>--verbose</code> to the build
+	command for detailed compiler output. <code>--config Release</code> selects the configuration for
+	multi-configuration generators; single-configuration generators use <code>CMAKE_BUILD_TYPE=Release</code>.
+</div>
+
+With the default installation layout, <code>$G4TUTORIAL/install</code> contains:
+<ul>
+	<li><code>bin/</code>: setup scripts and <code>geant4-config</code>.</li>
+	<li><code>include/Geant4/</code>: headers.</li>
+	<li><code>lib/</code> or <code>lib64/</code>: libraries; <code>cmake/Geant4/</code> within this directory
+		contains the CMake package files.</li>
+	<li><code>share/Geant4/data/</code>: physics datasets, unless a different data directory was selected.</li>
+	<li><code>share/Geant4/examples/</code>: installed example sources,
+		unless example installation was disabled.</li>
+</ul>
 
 
-The <code>include</code> directory contains a sub-directory
-(<code>Geant4</code>) where all the <code>.hh</code> files are
-located. The directory <code>lib[64]</code> contains all Geant4
-libraries and a sub-directory: <code>Geant4-###G4VERSION</code>, this
-contains cmake files specific to Geant4 (they are used to compile an
-application via cmake that <i>uses</i> Geant4).<br/><br/>
-
-<h4>Step 3: Post installation environment</h4>
-The &lt;tutorial&gt;/install/bin directory contains the .csh or .sh scripts for the environment setup.
-Source the script in your terminal to set up the environment variables.
+</div>
+</details>
