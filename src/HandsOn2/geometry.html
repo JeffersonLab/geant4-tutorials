@@ -1,4 +1,4 @@
-<h2><a class="content" id=ho2_geom>A very simple geometry</a></h2>
+<h2><a class="content" id=ho2_geom>Hadronic Calorimeter</a></h2>
 
 <div class="lecture">
         <strong>Related lectures:</strong> Material definition, Geometry 1
@@ -11,17 +11,16 @@ this exercise is to show how to define a shape, a logical volume and a placement
 <h3>Exercise 2.a</h3>
 
 
-Add a box of <b>CsI</b> to the setup.
-
-The box has full dimensions (X times Y times Z): <code>300x60x100 cm</code>, with <b>CsI</b> as material.<br/>
-
-Place the box inside the logical volume <code>second arm</code>.
-It should be placed at the very back of this mother volume.<br/>
-At the end of the tutorials this simple box will become a calorimeter.<br/>
-
-Re-compile and check that you obtain the correct behavior:<br/><br/>
+<ul>
+    <li>Add a box of <b>CsI</b> to the setup.
+        The box has full dimensions (X times Y times Z): <code>300x60x100 cm</code>,
+        with <b>CsI</b> as material.</li>
+    <li>Place the box inside the logical volume <code>second arm</code>.
+        It should be placed at the very back of this mother volume.
+        At the end of the tutorials this simple box will become a calorimeter.</li>
+    <li>Re-compile and check that you obtain the correct behavior:</li>
+</ul>
 <img src="complete.png" width=###IMAGES_WIDTH/> <br/>
-</P>
 
 
 <h4>Solution</h4>
@@ -31,8 +30,10 @@ Re-compile and check that you obtain the correct behavior:<br/><br/>
 	<div class="tbmodified">
 		G4Material* material = G4Material::GetMaterial("CsI");<br/>
 		G4VSolid* hadCalorimeterSolid = new G4Box("HadCalorimeterBox",1.5*m,30.*cm,50.*cm);<br/>
-		G4LogicalVolume* hadCalorimeterLogical = new G4LogicalVolume(hadCalorimeterSolid,material,"HadCalorimeterLogical");<br/>
-		new G4PVPlacement(0,G4ThreeVector(0.,0.,3.*m),hadCalorimeterLogical,"HadCalorimeterPhysical",secondArmLogical,false,0,checkOverlaps);<br/>
+		G4LogicalVolume* hadCalorimeterLogical = new G4LogicalVolume(<br/>
+		&nbsp;&nbsp;hadCalorimeterSolid,material,"HadCalorimeterLogical");<br/>
+		new G4PVPlacement(0,G4ThreeVector(0.,0.,3.*m),hadCalorimeterLogical,<br/>
+		&nbsp;&nbsp;"HadCalorimeterPhysical",secondArmLogical,false,0,checkOverlaps);<br/>
 	</div>
 </codeblock>
 
@@ -41,13 +42,26 @@ Re-compile and check that you obtain the correct behavior:<br/><br/>
 <h3>Exercise 2.b</h3>
 
 
-Change material of the box and observe effect on physics
-simulation.<br/><br/>
+<ul>
+    <li>Change the material of the box and observe its effect on the physics simulation.</li>
+    <li>Modify the material of the box: instead of <code>CsI</code>, use the
+        material <code>scintillator</code>.</li>
+    <li>Rebuild and start a fresh interactive session for each material. Use the following commands to
+        simulate a single electron with 1 GeV/c momentum and no beam spread:
+        <div class="UIcommand">
+            /tutorial/generator/randomizePrimary false<br/>
+            /tutorial/generator/momentum 1 GeV<br/>
+            /tutorial/generator/sigmaMomentum 0 MeV<br/>
+            /tutorial/generator/sigmaAngle 0 deg<br/>
+            /gun/particle e-<br/>
+            /run/beamOn 1
+        </div>
+    </li>
+</ul>
 
-Modify the material of the box: instead of <code>CsI</code>, use the
-material <code>scintillator</code>. <br/><br/>
-
-Simulate a single electron. Note how the material affects the shower dimensions:<br/><br/>
+The same beam setup is supplied in <code>electron.mac</code>. The generator computes kinetic energy
+from momentum each event, so <code>/gun/energy</code> does not control the beam energy here.
+Note how the material affects the shower dimensions:<br/><br/>
 <table>
 	<tbody>
 	<tr>
@@ -58,8 +72,9 @@ Simulate a single electron. Note how the material affects the shower dimensions:
 </table>
 <br/><br/>
 
-The material is already created in the <code>ConstructMaterials</code> method, it has
-a long name becasue it is a particular type of plastic. You need just to retrieve it
-by name when using it in the <code>G4LogicalVolume</code>.
+The scintillator is already created in <code>ConstructMaterials</code> under the NIST name
+<code>G4_PLASTIC_SC_VINYLTOLUENE</code>. Retrieve it by that name when constructing the
+<code>G4LogicalVolume</code>. Compare the two materials with the same beam settings; individual
+showers still vary with the random sequence.
 
-
+<br/>

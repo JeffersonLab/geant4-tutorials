@@ -178,9 +178,9 @@ user actions.<br/><br/>
 
 Return to your Hands On 1 working directory, copy B2a and build it in a separate directory:
 <codeblock>
-    $ cd "$G4TUTORIAL/HandsOn1"<br/>
-    $ mkdir B2a<br/>
-    $ cd B2a<br/>
+    $ cd "$G4TUTORIAL"<br/>
+    $ mkdir -p HandsOn1/B2a<br/>
+    $ cd HandsOn1/B2a<br/>
     $ cp -r "$G4TUTORIAL/install/share/Geant4/examples/basic/B2/B2a" source<br/>
     $ cmake source -B build<br/>
     $ cd build<br/>

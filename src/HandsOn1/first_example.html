@@ -5,16 +5,18 @@ The installed examples are in <code>$G4TUTORIAL/install/share/Geant4/examples/</
 Compiling Geant4 examples is quite easy. For example, to compile <code>advanced/CaTS</code>:
 
 <codeblock>
-	$ mkdir -p CaTS<br/>
-	$ cd CaTS<br/>
-	$ cmake $G4TUTORIAL/install/share/Geant4/examples/advanced/CaTS -B build<br/>
+	$ cd "$G4TUTORIAL"<br/>
+	$ mkdir -p HandsOn1/CaTS<br/>
+	$ cd HandsOn1/CaTS<br/>
+	$ cp -r "$G4TUTORIAL/install/share/Geant4/examples/advanced/CaTS" source<br/>
+	$ cmake source -B build<br/>
 	$ cd build<br/>
 	$ make -j 4
 </codeblock>
 
-This would compile the example directly from the Geant4 source. In this tutorial we
-want to be able to modify the source code. Therefore, in these exercises we will copy the source code of the examples
-in our working directories.
+This copies the example into your working directory so you can modify it. All examples below use
+the same separate <code>source</code> and <code>build</code> directories. Advanced examples such as CaTS
+may need additional dependencies; check their README files before building.
 
 <br/>
 
@@ -38,8 +40,9 @@ Make sure the environment is set correctly and copy and compile the example:
 	initialization and run macros to this directory.
 </div>
 
-<code>-S source</code> selects the copied source, while <code>-B build</code> keeps generated files separate.
-<code>CMAKE_PREFIX_PATH="$G4TUTORIAL/install"</code> tells CMake where to find Geant4. If Geant4 is not found,
+<code>source</code> selects the copied source, while <code>-B build</code> keeps generated files separate.
+If CMake cannot find Geant4, add <code>-DCMAKE_PREFIX_PATH="$G4TUTORIAL/install"</code> to the
+configuration command. This tells CMake where to find Geant4;
 confirm that this prefix contains <code>lib/cmake/Geant4/Geant4Config.cmake</code> or the corresponding
 <code>lib64/</code> path. Alternatively, set <code>Geant4_DIR</code> to the directory containing that file.
 <br/><br/>

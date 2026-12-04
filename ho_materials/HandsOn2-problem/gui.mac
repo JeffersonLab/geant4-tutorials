@@ -27,6 +27,7 @@
 /gui/addButton gun "neutron" "/gun/particle neutron"
 /gui/addButton gun "proton"  "/gun/particle proton"
 /gui/addButton gun "Random Primary type"  "/tutorial/generator/randomizePrimary true"
+/gui/addButton gun "Fixed primary type" "/tutorial/generator/randomizePrimary false"
 /gui/addButton gun "p=100 MeV" "/tutorial/generator/momentum 0.1 GeV"
 /gui/addButton gun "p=500 MeV" "/tutorial/generator/momentum 0.5 GeV"
 /gui/addButton gun "p=1 GeV" "/tutorial/generator/momentum 1 GeV"
@@ -38,17 +39,6 @@
 /gui/addButton gun "sigma_angle=1 mrad" "/tutorial/generator/sigmaAngle 0.001 rad"
 /gui/addButton gun "sigma_angle=10 mrad" "/tutorial/generator/sigmaAngle 0.01 rad"
 #
-# Field menu :
-/gui/addMenu field Field
-/gui/addButton field "off"       "/tutorial/field/value 0   tesla"
-/gui/addButton field "0.2 tesla" "/tutorial/field/value 0.2 tesla"
-/gui/addButton field "2.0 tesla" "/tutorial/field/value 2.0 tesla"
-#
-# Arm menu:
-/gui/addMenu arm "Rotate Arm"
-/gui/addButton arm "0 deg" "/tutorial/detector/armAngle 0"
-/gui/addButton arm "30 deg" "/tutorial/detector/armAngle 30 deg"
-/gui/addButton arm "60 deg" "/tutorial/detector/armAngle 60 deg"
 # Viewer menu :
 /gui/addMenu viewer Viewer
 /gui/addButton viewer "Set style surface" "/vis/viewer/set/style surface"

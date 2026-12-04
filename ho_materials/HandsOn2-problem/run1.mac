@@ -3,9 +3,8 @@
 # Can be run in batch, without graphic
 # or interactively: Idle> /control/execute run1.mac
 #
-# Defaults:
-# armAngle 30. deg
-# field value: 1.0*tesla
+# Defaults: proton beam, 1 GeV/c momentum, no field, and aligned arms.
+# The uniform spreads have full widths of 50 MeV/c and 2 degrees.
 /run/verbose 1
 /run/initialize
 /run/beamOn 100 

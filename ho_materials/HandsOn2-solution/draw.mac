@@ -1,24 +1,15 @@
-########################################
-#
-# drawing projections
-#
+# Execute after scoring.mac in a session with an open viewer.
+# Reuse the current scene; do not depend on an automatically generated scene name.
+/vis/enable
+/vis/viewer/panTo -6 3 m
+/vis/viewer/zoomTo 4
+/score/colorMap/floatMinMax
+
+# Inspect these commands one at a time to compare projections.
 /score/drawProjection boxMesh_1 eDep
 /score/drawProjection boxMesh_1 nOfStepGamma
 /score/drawProjection boxMesh_1 nOfStepEMinus
 /score/drawProjection boxMesh_1 nOfStepEPlus
-#
-########################################
-#
-# drawing slices
-#
-/vis/scene/create
-/vis/sceneHandler/attach scene-1
-/score/colorMap/setMinMax ! 0. 800.
-/control/loop drawSlice.mac iColumn 0 10 3
-#
-########################################
-#
-# Dump scores to a file
-#
-#
-#
+
+# Plane 0 is the xy plane; its z-bin index ranges from 0 to 9.
+/control/loop drawSlice.mac iColumn 0 9 3

@@ -165,12 +165,12 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     
     
     // =============================================
-    // Exercise 2a,b
+    // Exercise 2.a, 2.b
     // Create a box of CsI, Pb or Scintillator
     // (for nist materials remember to use NIST name, e.g. G4_Pb)
     // to absorb particles.
     // Observe how different absorber influence
-    //  shower dimentions.
+    //  shower dimensions.
     // Some parameters:
     //   Dimensions (x,y,z): 300x60x100 cm
     //   Position: on the far back of the "second arm" volume
@@ -245,13 +245,13 @@ void DetectorConstruction::ConstructMaterials()
     
     // CsI
     // =============================================
-    // Exercise 1a
+    // Exercise 1.a
     //    Create material Cesium Iodide.
     //  Chemical formula CsI.
     // Some properties:
-    //    Cs : A=55 Zeff=132.9*g/mol
-    //     I : A=53 , Zeff=126.9*g/mol
-    // Density of christal of CsI is rho=4.51*g/cm^3
+    //    Cs : Z=55, molar mass=132.9*g/mol
+    //     I : Z=53, molar mass=126.9*g/mol
+    // Density of the CsI crystal is rho=4.51*g/cm^3
     // =============================================
     G4Element* el_i = new G4Element("Iodine","I", 53,126.9*g/mole);
     G4Element* el_cs = new G4Element("Cesium","Cs",55,132.9*g/mole);
@@ -263,7 +263,7 @@ void DetectorConstruction::ConstructMaterials()
     
     // Lead
     // =============================================
-    // Exercise 1b
+    // Exercise 1.b
     //    Create material Lead from Nist Manager.
     // Note that it is actually a mixture of several isotopes.
     // If you want to build it by hand starting from isotopes you

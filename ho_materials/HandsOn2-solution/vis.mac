@@ -1,20 +1,16 @@
 #
-# Macro file for exampleB5
+# Visualization for Hands On 2
 #
 # Set verbosity
 #
 /control/verbose 2
 #
-# Use this open statement to create an OpenGL view:
-/vis/open OGL 600x600-0+0
+# Choose an available viewer. Set G4VIS_DEFAULT_DRIVER to request a specific driver.
+/vis/open
 #
 # Use this open statement to create a .prim file suitable for
 # viewing in DAWN:
 #/vis/open DAWNFILE
-#
-# Use this open statement to create a .heprep file suitable for
-# viewing in HepRApp:
-#/vis/open HepRepFile
 #
 # Use this open statement to create a .wrl file suitable for
 # viewing in a VRML viewer:

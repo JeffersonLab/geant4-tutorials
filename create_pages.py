@@ -9,6 +9,7 @@
 
 import os
 import shutil
+import tarfile
 
 # Generate the main.css file from the main.scss file
 os.system("sass main.scss main.css")
@@ -123,7 +124,14 @@ for subdir in sub_dirs:
 	with open(index_file, "w") as file:
 		file.write(filedata)
 
-# create a tar ball for each subdirectory in ho_materials and move it to tutorial
+def exclude_archive_metadata(member):
+	"""Keep macOS metadata out of the downloadable exercise materials."""
+	if any(part.startswith('._') or part == '.DS_Store' for part in member.name.split('/')):
+		return None
+	return member
+
+
+# Create a tarball for each subdirectory in ho_materials.
 ho_materials = os.path.join(current_dir, "ho_materials")
 if os.path.exists(ho_materials):
 	ho_materials_dirs = [tdir for tdir in os.listdir(ho_materials) if
@@ -131,10 +139,10 @@ if os.path.exists(ho_materials):
 	ho_materials_dirs.sort()
 	print(f"\n> Creating tar balls for {ho_materials_dirs}")
 	for dir_to_be_zipped in ho_materials_dirs:
-		tar_command = "cd " + ho_materials + ";"
-		tar_command += " tar czf " + "../tutorial/" + dir_to_be_zipped + ".tar.gz " + dir_to_be_zipped + ";"
-		tar_command += " cd " + current_dir
-		os.system(tar_command)
+		archive_path = os.path.join(deploy_dir, dir_to_be_zipped + '.tar.gz')
+		with tarfile.open(archive_path, 'w:gz') as archive:
+			archive.add(os.path.join(ho_materials, dir_to_be_zipped), arcname=dir_to_be_zipped,
+			            filter=exclude_archive_metadata)
 
 # copy past_events directoru to tutorial
 past_events = os.path.join(current_dir, "past_events")

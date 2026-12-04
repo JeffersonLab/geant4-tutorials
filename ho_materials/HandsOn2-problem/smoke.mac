@@ -1,0 +1,10 @@
+# Short batch check, valid for both the problem and solution packages.
+# Limit workers in the shell with G4FORCENUMBEROFTHREADS=2 if desired.
+/run/verbose 1
+/run/initialize
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle proton
+/run/beamOn 2

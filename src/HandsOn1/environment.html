@@ -14,14 +14,25 @@ the Geant4 installation.
         $ source "$G4TUTORIAL/install/bin/geant4.sh"
     </codeblock>
 
-    Use <code>geant4.csh</code> for csh or tcsh. We suggest to put this in your <code>.rc</code> shell initialization
-    (for example <code>.bashrc</code>
+    Use <code>geant4.csh</code> for csh or tcsh. You can add the source command to your shell initialization file
+    (for example, <code>.bashrc</code>).
+
+
+    <div class="info">
+        <strong>Installed Geant4 elsewhere?</strong>
+        Create a symbolic link so the tutorial commands can still use <code>$G4TUTORIAL/install</code>.
+        <codeblock>
+            $ rm -f "$G4TUTORIAL/install" <br/>
+            $ ln -s "/full/path/to/geant4" "$G4TUTORIAL/install"
+        </codeblock>
+        The Geant4 files stay in their original location. Then load the environment using the commands below.
+    </div>
 </section>
 
 
 <section>
 
-    <h3>g4install or Docker</h3>
+    <h3>G4install or Docker</h3>
 
     For a new tutorial directory, run these commands once to make the installation available through
     <code>$G4TUTORIAL/install</code>:

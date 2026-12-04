@@ -1,0 +1,10 @@
+# One electron with 1 GeV/c momentum and no beam spread.
+# Run with ./G4tut electron.mac, or execute in an initialized Geant4 session.
+/run/verbose 1
+/run/initialize
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle e-
+/run/beamOn 1

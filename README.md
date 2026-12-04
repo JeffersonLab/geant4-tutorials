@@ -54,11 +54,11 @@ To test it locally:
 
 ### Update Versions numbers and filenames
 
-Upon a new Geant4 relase, update the version numbers and filenames in `versions.dat`.
-An example one entry in `versions.dat` is:
+Upon a new Geant4 release, update the version numbers and filenames in `versions.dat`.
+An example entry in `versions.dat` is:
 
 ```
-###G4VERSION: "11.3.0"
+###G4VERSION: "11.5.0"
 ```
 
 so all instances of `###G4VERSION` in the HTML files will 

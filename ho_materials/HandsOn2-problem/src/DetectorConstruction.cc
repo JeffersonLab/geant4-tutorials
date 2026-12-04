@@ -170,7 +170,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     // (for nist materials remember to use NIST name, e.g. G4_Pb)
     // to absorb particles.
     // Observe how different absorber influence
-    //  shower dimentions.
+    //  shower dimensions.
     // Some parameters:
     //   Dimensions (x,y,z): 300x60x100 cm
     //   Position: on the far back of the "second arm" volume
@@ -240,9 +240,9 @@ void DetectorConstruction::ConstructMaterials()
     //    Create material Cesium Iodide.
     //  Chemical formula CsI.
     // Some properties:
-    //    Cs : A=55 Zeff=132.9*g/mol
-    //     I : A=53 , Zeff=126.9*g/mol
-    // Density of christal of CsI is rho=4.51*g/cm^3
+    //    Cs : Z=55, molar mass=132.9*g/mol
+    //     I : Z=53, molar mass=126.9*g/mol
+    // Density of the CsI crystal is rho=4.51*g/cm^3
     // =============================================
     
     // Lead

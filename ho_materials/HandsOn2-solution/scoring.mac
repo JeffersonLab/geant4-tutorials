@@ -1,18 +1,16 @@
+# Command-based scoring; valid in batch mode without a viewer.
+# Complete Exercises 2.a and 3.a before using this macro with the problem code.
 /run/initialize
 
-########################################
-#
-# define scoring mesh
-#
+# Half-lengths: full mesh dimensions are 300 x 60 x 100 cm.
 /score/create/boxMesh boxMesh_1
-#
-#Create a mesh large as the box
 /score/mesh/boxSize 150. 30. 50. cm
-#Position it over the box
+# The second arm is at z=5 m; the calorimeter is at local z=3 m.
 /score/mesh/translate/xyz 0 0 8 m
-#mesh voxel size of 5cm
+# 30 x 6 x 10 bins give 10 cm cubic cells.
 /score/mesh/nBin 30 6 10
-#
+
+# Each particle filter applies to the immediately preceding scorer.
 /score/quantity/energyDeposit eDep
 /score/quantity/nOfStep nOfStepGamma
 /score/filter/particle gammaFilter gamma
@@ -20,24 +18,20 @@
 /score/filter/particle eMinusFilter e-
 /score/quantity/nOfStep nOfStepEPlus
 /score/filter/particle ePlusFilter e+
-#
 /score/close
-#
 /score/list
 
-/vis/disable
+# Use a reproducible beam configuration; random sequences still vary.
 /run/verbose 1
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
 /gun/particle e-
 /run/beamOn 2000
-/vis/enable
 
-/vis/viewer/panTo -6 3 m
-/vis/viewer/zoomTo 4
-#/vis/viewer/set/viewpointThetaPhi 45 20
-########################################
-#
-# Dump scores to a file
-#
+# CSV-formatted totals accumulated over the run.
+/score/dumpQuantityToFile boxMesh_1 eDep eDep.txt
 /score/dumpQuantityToFile boxMesh_1 nOfStepGamma nOfStepGamma.txt
-#
-#/control/execute draw.mac
+/score/dumpQuantityToFile boxMesh_1 nOfStepEMinus nOfStepEMinus.txt
+/score/dumpQuantityToFile boxMesh_1 nOfStepEPlus nOfStepEPlus.txt

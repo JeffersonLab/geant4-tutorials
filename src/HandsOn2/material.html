@@ -1,16 +1,20 @@
+<br/>
+
 <h2><a class="content" id=ho2_material>Defining Materials</a></h2>
 
 <h3>Exercise 1.a:</h3>
 
 <div class="lecture">
         <strong>Related lectures:</strong> Material definition, Geometry 1
-</div><br/>
+</div>
 
 
-In this example, we have a specific method <code>DetectorConstruction::ConstructMaterials()</code> w
-here all materials that are used in the application are built. <br/>
-Such method is not mandatory, but it may help to organize your code.<br/>
-Create a <b>CsI</b> (<a href="http://en.wikipedia.org/wiki/Caesium_iodide">Cesium Iodide</a>)
+In this example, we have a specific method <code>DetectorConstruction::ConstructMaterials()</code>
+where all materials used in the application are built. <br/>
+Such a method is not mandatory, but it may help to organize your code.<br/>
+<br/>
+
+Create a <b>CsI</b> (<a href="https://en.wikipedia.org/wiki/Caesium_iodide">Cesium Iodide</a>)
 material starting from the elements Iodine and Cesium.
 Some of its properties:
 <ul>
@@ -19,13 +23,15 @@ Some of its properties:
 	<li>Density of crystal of CsI is: rho=4.51*g/cm^3</li>
 </ul>
 
-After adding the needed code, re-compile (no need to do the cmake step again)
+After adding the needed code, rebuild with <code>make -j 4</code> from the build directory
 and start the application once more. <br/>
+
+<br/>
 
 Note that at the moment we have created the material (and so Geant4
 kernel knows about it), but it is not yet used in any geometry element.<br/>
 
-
+<br/>
 Observe Geant4 output, at the beginning of the
 application the list of materials will be shown, starting from the
 line <code>The materials defined are : </code>. <br/>
@@ -53,19 +59,28 @@ available in the <code>/material</code> directory.<br/><br/>
 </codeblock>
 
 
+The integer arguments in <code>AddElement(el_i, 1)</code> and <code>AddElement(el_cs, 1)</code>
+specify one atom of each element per CsI formula unit. Floating-point arguments instead specify
+fractions by mass. Keep the integer form for this exercise.
+
+<br/>
 <h3>Exercise 1.b:</h3>
 
-Use NIST database to create Lead material.
+Use the NIST database to create lead material.
 
 <b>Hint:</b> You can use UI command
 <code>/material/nist/listMaterials</code> to dump on screen the list of all
-<a href="http://geant4-userdoc.web.cern.ch/geant4-userdoc/UsersGuides/ForApplicationDeveloper/html/Appendix/materialNames.html">Gean4-NIST compounds materials.</a><br/>
+<a
+href="https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Appendix/materialNames.html">
+Geant4 NIST materials</a>.<br/>
 
-Search for the name relative to lead.<br/>
+<br/>
+
+Search for the name corresponding to lead.<br/>
 Build again the application and run it again. Note that now the list
-of materials includes lead element with all isotopes with natural abundances.<br/>
-<b>Hint:</b> You can always use the command <code>/material/g4/printMaterial &lt;name&gt;</code> to print interactively the information on a specific material of your interest.
-</P>
+of materials includes lead with its naturally occurring isotopes.<br/>
+<b>Hint:</b> Use <code>/material/g4/printMaterial &lt;name&gt;</code> to print information about
+a specific material interactively.
 
 
 <h4>Solution</h4>

@@ -2,24 +2,25 @@
 
 <div class="lecture">
 	<strong>Related lecture:</strong> Scoring 1, User interface 1
-</div><br/>
+</div>
 
 
-In this exercise we will collect simulation information using
-command line scoring. <br/><br/>
-
-A scoring mesh will be defined on top of the
-volume created in Exercise 2.a, and different quantities will be recorded. <br/><br/>
-
-We will also show how to display and save in a text file. <br/><br/>
+<ul>
+    <li>In this exercise we will collect simulation information using command line scoring.</li>
+    <li>A scoring mesh will be defined on top of the volume created in Exercise 2.a,
+        and different quantities will be recorded.</li>
+    <li>We will also show how to display the scores and save them in text files.</li>
+</ul>
 
 
 <h3>Exercise 3.a</h3>
 
 
-Enable command line scoring: <br/>
-
-Instantiate a scoring manager in the <code>main()</code> function.
+Enable command line scoring:
+<ul>
+    <li>Instantiate a scoring manager in <code>main()</code>, immediately after creating the run manager.</li>
+    <li>Worker scores are merged automatically at the end of the run.</li>
+</ul>
 
 
 <h4>Solution</h4>
@@ -33,9 +34,10 @@ Instantiate a scoring manager in the <code>main()</code> function.
 	</div>
 </codeblock>
 
-<br/><br/>
+<br/>
 <div class="warning">
-	<strong>Warning:</strong> You might have a compilation error in <i>tutorial.cc</i>. Read the error message and identify what you need to add to ammend the error.
+	<strong>Warning:</strong> You might have a compilation error in <i>tutorial.cc</i>. Read the error
+	message and identify the header you need to include to fix it.
 </div>
 
 <br/><br/>
@@ -52,6 +54,10 @@ calorimeter <code>box</code>.
 <br/><br/>
 The mesh should have the same dimension as the
 calorimeter and have (X times Y times Z) <code>30x6x10</code> voxels.
+The full dimensions are 300 x 60 x 100 cm, so each voxel is a 10 cm cube.
+<code>/score/mesh/boxSize</code> takes half-lengths: 150, 30, and 50 cm.
+The mesh uses global coordinates: the second arm is at z = 5 m, and the calorimeter is at
+local z = 3 m, giving a global mesh center at z = 8 m.
 
 
 <br/><br/>
@@ -69,7 +75,7 @@ Dump the scored quantities to files and verify the content.<br/>
 <br/>
 
 <div class="info">
-	<strong>Hint: </strong> Familialize UI commands for command-based scorier.
+	<strong>Hint:</strong> Familiarize yourself with the UI commands for command-based scoring.
 	If you use Qt GUI, check the left-side help window. If you do not use Qt, use the <code>help</code> command.
 </div>
 
@@ -77,7 +83,7 @@ Dump the scored quantities to files and verify the content.<br/>
 
 Starting from the content of the file <code>scoring.mac</code> reproduce in an
 interactive session the various steps used to score the quantities.<br/>
-Some of the UI commands used here depends on the UI commands used before.<br/>
+Some UI commands used here depend on the preceding commands.<br/>
 
 For example the commands used to define a particle filter are used in combination
 with the preceding command defining the quantity to score. <br/><br/>
@@ -91,16 +97,16 @@ There are two separate concepts to grasp when scoring:
 	<li><b>The scoring mesh</b>: the shape, dimension and number of bins of the used <b>3D grid</b></li>
 	<li><b>The quantities to be scored</b>. You can have multiple quantities associated to a given
 		mesh, but you can also have multiple meshes in the same application even with
-		different geometries and possibily overlapping.
+		different geometries and possibly overlapping.
 	</li>
 </ul>
 
 
 <h4>Solution</h4>
 The macro <code>scoring.mac</code> shows all the UI commands needed
-in this exercise. It can be used directly by the <code>G4tut</code> executable to create the output file:
+in this exercise. Run it from the build directory to create the four output files, without a viewer:
 <codeblock>
-	$ ./G4tut scoring.mac
+	$ G4FORCENUMBEROFTHREADS=2 ./G4tut scoring.mac
 </codeblock>
 
 <br/><br/>
@@ -114,48 +120,55 @@ in this exercise. It can be used directly by the <code>G4tut</code> executable t
 
 
 <h4>Solution</h4>
-<codeblock>
-	<div class="filename"> File: scoring.mac</div>
+<div class="filename">File: scoring.mac</div>
+<div class="UIcommand">
+	# Command-based scoring; valid in batch mode without a viewer.<br/>
+	# Complete Exercises 2.a and 3.a before using this macro with the problem code.<br/>
+	/run/initialize<br/>
 	<br/>
-	<div class="info">
-		/run/initialize<br/>
-		########################################<br/>
-		#<br/>
-		# define scoring mesh<br/>
-		#<br/>
-		/score/create/boxMesh boxMesh_1<br/>
-		#<br/>
-		#Create a mesh large as the box<br/>
-		/score/mesh/boxSize 150. 30. 50. cm<br/>
-		#Position it over the box<br/>
-		/score/mesh/translate/xyz 0 0 8 m<br/>
-		#mesh voxel size of 5cm<br/>
-		/score/mesh/nBin 30 6 10<br/>
-		# All these quantities are associated<br/>
-		# with the mesh with name "boxMesh_1"<br/>
-		/score/quantity/energyDeposit eDep<br/>
-		/score/quantity/nOfStep nOfStepGamma<br/>
-		/score/filter/particle gammaFilter gamma<br/>
-		/score/quantity/nOfStep nOfStepEMinus<br/>
-		/score/filter/particle eMinusFilter e-<br/>
-		/score/quantity/nOfStep nOfStepEPlus<br/>
-		/score/filter/particle ePlusFilter e+<br/>
-		#<br/>
-		/score/close<br/>
-		#<br/>
-		/run/verbose 1<br/>
-		/gun/particle e-<br/>
-		/run/beamOn 2000<br/>
-		########################################<br/>
-		#<br/>
-		# Dump scores to a file: tell G4 which<br/>
-		# mesh and which quantity should go in the output file<br/>
-		#<br/>
-		/score/dumpQuantityToFile boxMesh_1 nOfStepGamma nOfStepGamma.txt<br/>
-	</div>
-</codeblock>
+	# Half-lengths: full mesh dimensions are 300 x 60 x 100 cm.<br/>
+	/score/create/boxMesh boxMesh_1<br/>
+	/score/mesh/boxSize 150. 30. 50. cm<br/>
+	# The second arm is at z=5 m; the calorimeter is at local z=3 m.<br/>
+	/score/mesh/translate/xyz 0 0 8 m<br/>
+	# 30 x 6 x 10 bins give 10 cm cubic cells.<br/>
+	/score/mesh/nBin 30 6 10<br/>
+	<br/>
+	# Each particle filter applies to the immediately preceding scorer.<br/>
+	/score/quantity/energyDeposit eDep<br/>
+	/score/quantity/nOfStep nOfStepGamma<br/>
+	/score/filter/particle gammaFilter gamma<br/>
+	/score/quantity/nOfStep nOfStepEMinus<br/>
+	/score/filter/particle eMinusFilter e-<br/>
+	/score/quantity/nOfStep nOfStepEPlus<br/>
+	/score/filter/particle ePlusFilter e+<br/>
+	/score/close<br/>
+	/score/list<br/>
+	<br/>
+	# Use a reproducible beam configuration; random sequences still vary.<br/>
+	/run/verbose 1<br/>
+	/tutorial/generator/randomizePrimary false<br/>
+	/tutorial/generator/momentum 1 GeV<br/>
+	/tutorial/generator/sigmaMomentum 0 MeV<br/>
+	/tutorial/generator/sigmaAngle 0 deg<br/>
+	/gun/particle e-<br/>
+	/run/beamOn 2000<br/>
+	<br/>
+	# CSV-formatted totals accumulated over the run.<br/>
+	/score/dumpQuantityToFile boxMesh_1 eDep eDep.txt<br/>
+	/score/dumpQuantityToFile boxMesh_1 nOfStepGamma nOfStepGamma.txt<br/>
+	/score/dumpQuantityToFile boxMesh_1 nOfStepEMinus nOfStepEMinus.txt<br/>
+	/score/dumpQuantityToFile boxMesh_1 nOfStepEPlus nOfStepEPlus.txt
+</div>
 
 <br/><br/>
+
+The four CSV files are <code>eDep.txt</code>, <code>nOfStepGamma.txt</code>,
+<code>nOfStepEMinus.txt</code>, and <code>nOfStepEPlus.txt</code>, written in the build directory.
+Their comment headers describe voxel indices, <code>total(value)</code>, <code>total(val^2)</code>,
+<code>entry</code>, and any units. These are accumulated totals, not per-primary averages; divide a total
+by the simulated event count when you need a per-primary result. Step counts count steps, not distinct
+particles. Scores from worker threads are already merged.
 
 <h3>Exercise 3.c</h3>
 
@@ -170,18 +183,19 @@ quantities. For example the energy deposit looks like:<br/><br/>
 
 
 <h4>Solution</h4>
-The macro file <code>draw.mac</code> shows how to draw scored
-quantities, in also shows how to draw slices using loops in UI
-commands.<br/>
+The macro file <code>draw.mac</code> shows how to draw scored quantities and slices using loops
+in UI commands. It reuses the current scene and chooses the color range from the scores.<br/>
 
-This macro should be executed after<code>scoring.mac</code>:
+Execute this macro after <code>scoring.mac</code> in a session with an open viewer.
+Batch scoring creates the files; restart and score in an interactive session to draw the in-memory scores:
 
 <codeblock>
-	$ ./G4tut
+	$ G4FORCENUMBEROFTHREADS=2 ./G4tut
 </codeblock>
 
 In the Geant4 session:
 <div class="UIcommand">
+	/vis/disable<br/>
 	/control/execute scoring.mac<br/>
 	/control/execute draw.mac
 </div>
@@ -190,45 +204,37 @@ In the Geant4 session:
 
 
 
-<codeblock>
-	<div class="filename"> File: draw.mac</div>
+<div class="filename">File: draw.mac</div>
+<div class="UIcommand">
+	# Execute after scoring.mac in a session with an open viewer.<br/>
+	# Reuse the current scene; do not depend on an automatically generated scene name.<br/>
+	/vis/enable<br/>
+	/vis/viewer/panTo -6 3 m<br/>
+	/vis/viewer/zoomTo 4<br/>
+	/score/colorMap/floatMinMax<br/>
 	<br/>
-	<div class="info">
-		########################################<br/>
-		#<br/>
-		# drawing projections<br/>
-		#<br/>
-		/score/drawProjection boxMesh_1 eDep<br/>
-		/score/drawProjection boxMesh_1 nOfStepGamma<br/>
-		/score/drawProjection boxMesh_1 nOfStepEMinus<br/>
-		/score/drawProjection boxMesh_1 nOfStepEPlus<br/>
-		#<br/>
-		########################################<br/>
-		#<br/>
-		# drawing slices<br/>
-		#<br/>
-		/vis/scene/create<br/>
-		/vis/sceneHandler/attach scene-1<br/>
-		/score/colorMap/setMinMax ! 0. 800.<br/>
-		/control/loop drawSlice.mac iColumn 0 10 3<br/>
-	</div>
-</codeblock>
+	# Inspect these commands one at a time to compare projections.<br/>
+	/score/drawProjection boxMesh_1 eDep<br/>
+	/score/drawProjection boxMesh_1 nOfStepGamma<br/>
+	/score/drawProjection boxMesh_1 nOfStepEMinus<br/>
+	/score/drawProjection boxMesh_1 nOfStepEPlus<br/>
+	<br/>
+	# Plane 0 is the xy plane; its z-bin index ranges from 0 to 9.<br/>
+	/control/loop drawSlice.mac iColumn 0 9 3
+</div>
 
-<codeblock>
-	<div class="filename"> File: drawSlice.mac</div>
-	<br/>
-	<div class="info">
-		/score/drawColumn boxMesh_1 nOfStepGamma 0 {iColumn}<br/>
-	</div>
-</codeblock>
+<div class="filename">File: drawSlice.mac</div>
+<div class="UIcommand">
+	/score/drawColumn boxMesh_1 nOfStepGamma 0 {iColumn}
+</div>
 
 
 <br/><br/>
 
 
-The macro files perform several views at the same time
-(<code>/score/drawProjection</code> commands), try out the
-views one at the time in the command line.
+The macro cycles through projections and slices. Try its commands one at a time to inspect each view.
+In <code>/score/drawColumn</code>, plane 0 selects xy slices; the z-bin index ranges from 0 to 9.
+The loop visits slices 0, 3, 6, and 9.
 
 <br/><br/>
 

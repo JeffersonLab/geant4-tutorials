@@ -40,11 +40,14 @@ In this fourth hands-on you will learn:
 Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 
 <codeblock>
-	$ cd "$G4TUTORIAL" #change to your working directory<br/>
-	$ tar xzf HandsOn4-problem.tar.gz<br/>
-	$ cd HandsOn4-problem<br/>
-	$ cmake -DCMAKE_PREFIX_PATH="$G4TUTORIAL/install" .<br/>
-	$ make -j 2 -f Makefile<br/>
+	$ cd "$G4TUTORIAL"<br/>
+	$ mkdir -p HandsOn4<br/>
+	$ cd HandsOn4<br/>
+	$ tar xzf "$G4TUTORIAL/HandsOn4-problem.tar.gz"<br/>
+	$ mv HandsOn4-problem source<br/>
+	$ cmake source -B build<br/>
+	$ cd build<br/>
+	$ make -j 4<br/>
 	$ ./G4tut
 </codeblock>
 <br/>
