@@ -2,12 +2,12 @@
 <h2><a class="content" id=ho1_example>Compiling the First Example</a></h2>
 
 The installed examples are in <code>$G4TUTORIAL/install/share/Geant4/examples/</code>.<br/><br/>
-Compiling Geant4 examples is quite easy. For example, to compile <code>advanced/CaTS</code>:
+Compiling Geant4 examples is quite easy. For example, to compile <code>advanced/human_phantom</code>:
 
 <codeblock>
 	$ cd "$G4TUTORIAL"<br/>
-	$ mkdir -p HandsOn1/CaTS<br/>
-	$ cd HandsOn1/CaTS<br/>
+	$ mkdir -p HandsOn1/human_phantom<br/>
+	$ cd HandsOn1/human_phantom<br/>
 	$ cp -r "$G4TUTORIAL/install/share/Geant4/examples/advanced/human_phantom" source<br/>
 	$ cmake source -B build<br/>
 	$ cd build<br/>
@@ -15,7 +15,7 @@ Compiling Geant4 examples is quite easy. For example, to compile <code>advanced/
 </codeblock>
 
 This copies the example into your working directory so you can modify it. All examples below use
-the same separate <code>source</code> and <code>build</code> directories. Advanced examples such as CaTS
+the same separate <code>source</code> and <code>build</code> directories. Advanced examples such as human_phantom
 may need additional dependencies; check their README files before building.
 
 <br/>
