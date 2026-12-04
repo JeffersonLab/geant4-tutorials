@@ -91,17 +91,16 @@ Configure Geant4 with Qt6 and automatic installation of its required datasets:
 
 <codeblock>
     $ cd "$G4TUTORIAL" <br/>
-	$ cmake -S "$G4TUTORIAL/source" -B "$G4TUTORIAL/build" \<br/>
-	&nbsp;&nbsp;-DCMAKE_INSTALL_PREFIX="$G4TUTORIAL/install"  \<br/>
+	$ cmake source -B build -DCMAKE_INSTALL_PREFIX=install  \<br/>
 	&nbsp;&nbsp;-DGEANT4_INSTALL_DATA=ON -DGEANT4_USE_QT=ON
 </codeblock>
 
 <div class="info">
 	<strong>Configuration notes:</strong>
 	<ul>
-		<li><code>-S</code> selects the source directory and <code>-B</code> selects the separate build
+		<li><code>-B</code> selects a separate build
 			directory. <code>CMAKE_INSTALL_PREFIX</code> places the installation under
-			<code>$G4TUTORIAL/install</code>.</li>
+			<code>install</code>.</li>
 		<li>For a build without Qt, omit <code>-DGEANT4_USE_QT=ON</code>. Add
 			<code>-DGEANT4_USE_OPENGL_X11=ON</code> only if you want the separate X11 viewer.</li>
 		<li>For the deprecated Qt5 fallback, keep <code>-DGEANT4_USE_QT=ON</code>
@@ -144,7 +143,7 @@ After configuration, the last lines should resemble:
 
 Build and install Geant4 using CMake, regardless of the selected build-system generator:
 <codeblock>
-    $ cd "$G4TUTORIAL/build" <br/>
+    $ cd build <br/>
     $ make -j8 <br/>
     $ make install <br/>
 </codeblock>
