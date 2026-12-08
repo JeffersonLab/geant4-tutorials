@@ -60,11 +60,12 @@ EventAction::~EventAction()
 
 void EventAction::BeginOfEventAction(const G4Event*)
 {
-    if (fHHC1ID==-1) {
-      G4SDManager* sdManager = G4SDManager::GetSDMpointer();
-      fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
-      fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
-    }
+    auto* sdManager = G4SDManager::GetSDMpointer();
+    // Resolve each collection independently; retry any that are not registered yet.
+    if (fHHC1ID < 0)
+        fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
+    if (fHHC2ID < 0)
+        fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
 }     
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

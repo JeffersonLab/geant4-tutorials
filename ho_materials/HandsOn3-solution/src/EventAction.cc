@@ -60,11 +60,12 @@ EventAction::~EventAction()
 
 void EventAction::BeginOfEventAction(const G4Event*)
 {
-    if (fHHC1ID==-1) {
-      G4SDManager* sdManager = G4SDManager::GetSDMpointer();
-      fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
-      fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
-    }
+    auto* sdManager = G4SDManager::GetSDMpointer();
+    // Resolve each collection independently; retry any that are not registered yet.
+    if (fHHC1ID < 0)
+        fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
+    if (fHHC2ID < 0)
+        fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
 }     
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -86,6 +87,16 @@ void EventAction::EndOfEventAction(const G4Event* event)
                     "Code001", JustWarning, msg);
         return;
     }   
+
+    // Validate indices before GetHC(), which does not perform bounds checking.
+    if (fHHC1ID < 0 || fHHC2ID < 0 ||
+        static_cast<std::size_t>(fHHC1ID) >= hce->GetCapacity() ||
+        static_cast<std::size_t>(fHHC2ID) >= hce->GetCapacity())
+    {
+        G4Exception("EventAction::EndOfEventAction()", "Code002", JustWarning,
+                    "Hodoscope collection IDs are unavailable or out of range.");
+        return;
+    }
 
     // Step 2: Using the memorised IDs get the collections
     // corresponding to the two hodoscopes

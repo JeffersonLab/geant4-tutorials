@@ -1,15 +1,18 @@
-# Execute after scoring.mac in a session with an open viewer.
-# Reuse the current scene; do not depend on an automatically generated scene name.
+# Execute after scoring.mac in the same session, with an open viewer.
+# Use a fresh score-only scene so geometry and projections cannot hide the slices.
 /vis/enable
-/vis/viewer/panTo -6 3 m
-/vis/viewer/zoomTo 4
-/score/colorMap/floatMinMax
+/vis/scene/create
+/vis/scene/add/extent -1.5 1.5 -0.3 0.3 7.5 8.5 m
+/vis/sceneHandler/attach
+/vis/viewer/reset
+/vis/viewer/set/viewpointThetaPhi 75 90
+/vis/viewer/set/upVector 1 0 0
+/vis/viewer/zoomTo 1
+/vis/viewer/clearTransients
+# Refresh before drawing so the first slice is retained.
+/vis/viewer/refresh
+/score/colorMap/setMinMax ! 0 800
 
-# Inspect these commands one at a time to compare projections.
-/score/drawProjection boxMesh_1 eDep
-/score/drawProjection boxMesh_1 nOfStepGamma
-/score/drawProjection boxMesh_1 nOfStepEMinus
-/score/drawProjection boxMesh_1 nOfStepEPlus
-
-# Plane 0 is the xy plane; its z-bin index ranges from 0 to 9.
+# Plane 0 is xy; draw z-bin indices 0, 3, 6, and 9 together.
 /control/loop drawSlice.mac iColumn 0 9 3
+/vis/viewer/flush

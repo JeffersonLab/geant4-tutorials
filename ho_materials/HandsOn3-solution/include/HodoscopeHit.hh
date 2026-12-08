@@ -50,11 +50,11 @@ class G4AttValue;
 
 // =============================================
 // Exercise 2 Step 1:
-// Create a hit class for the hodoscpe
+// Create a hit class for the hodoscope
 //    A hit is characterized by: an index (which hodoscope
 //    tile has fired, and the time of the fire
 //    Complete this class as appropriate
-//  The following methods should be preapred:
+//  The following methods should be prepared:
 //    - Constructor with two parameters (index and time)
 //    - Operator new and delete that use an allocator
 //    - Setters and Getters for index and time
@@ -70,7 +70,7 @@ public:
     inline void *operator new(size_t);
     inline void operator delete(void*aHit);
 
-    void Print();
+    void Print() override;
     
     G4int GetID() const { return fId; }
 

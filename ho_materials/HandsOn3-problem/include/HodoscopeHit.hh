@@ -32,6 +32,7 @@
 #define HodoscopeHit_h 1
 
 #include "G4VHit.hh"
+#include <stdexcept>
 #include "G4THitsCollection.hh"
 #include "G4Allocator.hh"
 #include "G4ThreeVector.hh"
@@ -50,11 +51,11 @@ class G4AttValue;
 
 // =============================================
 // Exercise 2 Step 1:
-// Create a hit class for the hodoscpe
+// Create a hit class for the hodoscope
 //    A hit is characterized by: an index (which hodoscope
 //    tile has fired, and the time of the fire
 //    Complete this class as appropriate
-//  The following methods should be preapred:
+//  The following methods should be prepared:
 //    - Constructor with two parameters (index and time)
 //    - Operator new and delete that use an allocator
 //    - Setters and Getters for index and time
@@ -67,7 +68,10 @@ public:
     HodoscopeHit(G4int i,G4double t) { /* implement */ };
     virtual ~HodoscopeHit() {}
     
-    inline void *operator new(size_t) { return NULL;/* implement */ };
+    inline void* operator new(size_t)
+    {
+        throw std::logic_error("Complete Exercise 2 Step 1: HodoscopeHit allocation.");
+    }
     inline void operator delete(void*aHit) { /* implement */ };
     
 };

@@ -183,8 +183,9 @@ quantities. For example the energy deposit looks like:<br/><br/>
 
 
 <h4>Solution</h4>
-The macro file <code>draw.mac</code> shows how to draw scored quantities and slices using loops
-in UI commands. It reuses the current scene and chooses the color range from the scores.<br/>
+The macro file <code>draw.mac</code> draws the four slices shown in the last picture. It creates a fresh
+scene containing only the scores, so the opaque calorimeter and earlier projections cannot hide the slices.
+It also refreshes the empty scene before drawing, so the first slice is retained.<br/>
 
 Execute this macro after <code>scoring.mac</code> in a session with an open viewer.
 Batch scoring creates the files; restart and score in an interactive session to draw the in-memory scores:
@@ -206,21 +207,24 @@ In the Geant4 session:
 
 <div class="filename">File: draw.mac</div>
 <div class="UIcommand">
-	# Execute after scoring.mac in a session with an open viewer.<br/>
-	# Reuse the current scene; do not depend on an automatically generated scene name.<br/>
+	# Execute after scoring.mac in the same session, with an open viewer.<br/>
+	# Use a fresh score-only scene so geometry and projections cannot hide the slices.<br/>
 	/vis/enable<br/>
-	/vis/viewer/panTo -6 3 m<br/>
-	/vis/viewer/zoomTo 4<br/>
-	/score/colorMap/floatMinMax<br/>
+	/vis/scene/create<br/>
+	/vis/scene/add/extent -1.5 1.5 -0.3 0.3 7.5 8.5 m<br/>
+	/vis/sceneHandler/attach<br/>
+	/vis/viewer/reset<br/>
+	/vis/viewer/set/viewpointThetaPhi 75 90<br/>
+	/vis/viewer/set/upVector 1 0 0<br/>
+	/vis/viewer/zoomTo 1<br/>
+	/vis/viewer/clearTransients<br/>
+	# Refresh before drawing so the first slice is retained.<br/>
+	/vis/viewer/refresh<br/>
+	/score/colorMap/setMinMax ! 0 800<br/>
 	<br/>
-	# Inspect these commands one at a time to compare projections.<br/>
-	/score/drawProjection boxMesh_1 eDep<br/>
-	/score/drawProjection boxMesh_1 nOfStepGamma<br/>
-	/score/drawProjection boxMesh_1 nOfStepEMinus<br/>
-	/score/drawProjection boxMesh_1 nOfStepEPlus<br/>
-	<br/>
-	# Plane 0 is the xy plane; its z-bin index ranges from 0 to 9.<br/>
-	/control/loop drawSlice.mac iColumn 0 9 3
+	# Plane 0 is xy; draw z-bin indices 0, 3, 6, and 9 together.<br/>
+	/control/loop drawSlice.mac iColumn 0 9 3<br/>
+	/vis/viewer/flush
 </div>
 
 <div class="filename">File: drawSlice.mac</div>
@@ -232,9 +236,10 @@ In the Geant4 session:
 <br/><br/>
 
 
-The macro cycles through projections and slices. Try its commands one at a time to inspect each view.
 In <code>/score/drawColumn</code>, plane 0 selects xy slices; the z-bin index ranges from 0 to 9.
-The loop visits slices 0, 3, 6, and 9.
+The loop displays slices 0, 3, 6, and 9 together. The color scale is fixed at 0 to 800 gamma steps.
+The figures below are illustrative: the view orientation and colors can differ with beam settings,
+Geant4 versions, and random sequences.
 
 <br/><br/>
 
@@ -246,3 +251,12 @@ The loop visits slices 0, 3, 6, and 9.
 </table>
 
 
+
+To inspect a single projection after drawing the slices, enter:
+<div class="UIcommand">
+    /score/colorMap/floatMinMax<br/>
+    /score/drawProjection boxMesh_1 eDep
+</div>
+Replace <code>eDep</code> with <code>nOfStepGamma</code>, <code>nOfStepEMinus</code>, or
+<code>nOfStepEPlus</code> to inspect the other quantities. Each projection replaces the previous scores.
+Run <code>/control/execute draw.mac</code> again to return to the four-slice view.

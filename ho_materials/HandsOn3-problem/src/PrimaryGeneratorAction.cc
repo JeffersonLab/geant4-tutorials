@@ -146,15 +146,15 @@ void PrimaryGeneratorAction::DefineCommands()
     // sigmaMomentum command
     G4GenericMessenger::Command& sigmaMomentumCmd
       = fMessenger->DeclarePropertyWithUnit("sigmaMomentum",
-          "MeV", fSigmaMomentum, "Sigma momentum of primaries.");
+          "MeV", fSigmaMomentum, "Full width of the uniform momentum spread.");
     sigmaMomentumCmd.SetParameterName("sp", true);
     sigmaMomentumCmd.SetRange("sp>=0.");                                
     sigmaMomentumCmd.SetDefaultValue("50.");
 
     // sigmaAngle command
     G4GenericMessenger::Command& sigmaAngleCmd
-      = fMessenger->DeclarePropertyWithUnit("sigmaAngle", "rad", fSigmaAngle, 
-                                    "Sigma angle divergence of primaries.");
+      = fMessenger->DeclarePropertyWithUnit("sigmaAngle", "deg", fSigmaAngle,
+                                    "Full width of the uniform angular spread.");
     sigmaAngleCmd.SetParameterName("t", true);
     sigmaAngleCmd.SetRange("t>=0.");                                
     sigmaAngleCmd.SetDefaultValue("2.");
@@ -169,7 +169,7 @@ void PrimaryGeneratorAction::DefineCommands()
     guidance += "  with /gun/particle command.";                               
     randomCmd.SetGuidance(guidance);
     randomCmd.SetParameterName("flg", true);
-    randomCmd.SetDefaultValue("true");
+    randomCmd.SetDefaultValue("false");
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

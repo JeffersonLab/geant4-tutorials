@@ -15,7 +15,7 @@ In this third hands-on you will learn how to:
 	can be downloaded <a href="../HandsOn3-problem.tar.gz">here</a>.<br/>
 	For your reference, the complete solution
 	is also available <a href="../HandsOn3-solution.tar.gz">here</a>.<br/>
-	Copy the tarball to your local area.<br/><br/>
+	Copy the tarball to <code>$G4TUTORIAL</code>.<br/><br/>
 </div>
 
 <br/><hr/><br/>
@@ -39,13 +39,29 @@ Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 	$ cmake source -B build<br/>
 	$ cd build<br/>
 	$ make -j 4<br/>
-	$ ./G4tut
+	$ G4RUN_MANAGER_TYPE=Serial ./G4tut
 </codeblock>
 <br/>
 
-<div class="warning">
-	<strong>Note:</strong> Ignore compiler warning messages. They will disappear once you complete the exercise.
+<div class="info">
+    The problem builds and runs before the exercises are completed. Its hit-allocation placeholder raises an
+    explicit error only if you try to allocate a hodoscope hit before completing Exercise 2 Step 1.
+    Read and resolve any compiler warnings; do not ignore them generally.
 </div>
+
+For a batch run without a display, run from the same build directory:
+<codeblock>
+    $ G4FORCENUMBEROFTHREADS=2 ./G4tut run1.mac
+</codeblock>
+This simulates 100 events and limits a multithreaded build to two workers. The macro also works with a
+sequential build. The initial problem does not print hodoscope hits until those exercises are implemented.
+The completed solution prints a hit count and times for each hodoscope. For a short check, use
+<code>smoke.mac</code> instead of <code>run1.mac</code>.
+
+The interactive command above selects a sequential run manager for the arm-rotation exercise. It requires
+an available visualization driver and a working display; use batch mode when no display is available.
+<code>vis.mac</code> opens the default viewer, which can also be selected with
+    <code>G4VIS_DEFAULT_DRIVER</code>.
 <br/>
 This geometry should be displayed:
 <br/><br/>
@@ -53,19 +69,22 @@ This geometry should be displayed:
 <img src="initial.png" width=###IMAGES_WIDTH/>
 <br/><br/>
 
-The geometry is same as Hands On 2, as we will start from here to build a two-arm spectrometer. <br/>
-The first arm is already defined, and in the first exercise you will build
-the second arm completed with a calorimeter.
+This application extends the Hands On 2 layout into a two-arm spectrometer. It adds a central magnetic
+field of 1 tesla and starts with the second arm rotated by 30 degrees.
+The first arm is already defined; in the first exercise you will complete the second arm and its calorimeters.
 
 <br/><br/>
 
 The second arm can be rotated between runs and the magnetic-field value can also be changed at run time using
-user defined UI commands.<br/>
+user-defined UI commands. Use a sequential session for these geometry changes; fixed-geometry runs can use
+multiple workers.<br/>
 At the end of this hands on the complete geometry will look like this:
 <br/><br/>
 
 <img src="final.png" width=###IMAGES_WIDTH/>
 <br/><br/>
+
+Only the hodoscopes are read out in Hands On 3. Drift-chamber and calorimeter readout is added in Hands On 4.
 
 The complete setup will include:
 <ul>
@@ -77,8 +96,8 @@ The complete setup will include:
   (white cylinder).</li>
   <li><b>Exercise:</b> An electromagnetic calorimeter composed of CsI crystals
   (yellow in the picture).</li>
-  <li><b>Exercise:</b> An hadronic <i>sampling</i> calorimeter composed of Lead as
-  absorber and Scintillator as active material (blue).
+  <li><b>Exercise:</b> A hadronic <i>sampling</i> calorimeter composed of lead as
+  absorber and scintillator as active material (blue).
   </li>
 </ul>
 

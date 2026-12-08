@@ -79,7 +79,7 @@ quantities:
 <div class="info">
 	<strong>Reminder</strong>: a hodoscope is a simple set of
 	scintillator fingers that measure the time in which a charged particle
-	passes through it. It can be used to performed time-of-flight
+	passes through it. It can be used to perform time-of-flight
 	measurement and coarse-granularity position measurements.
 </div>
 
@@ -95,30 +95,37 @@ Implement/modify the <code>Print</code> method to dump
 the hit content.<br/><br/>
 
 <div class="warning">
-	The operators <code>new</code> and <code>delete</code> must be overwritten. <br/><br/>
+        For this exercise, overload <code>new</code> and <code>delete</code> to use <code>G4Allocator</code>.
+	    <br/><br/>
 	<strong>Note on <code>new</code> and <code>delete</code></strong>:<br/><br/>
-	Frequest instantiation and deletion of objects can put some pressure on CPU. Allocating an objcet on the heap and releasing it are (relatively) CPU-intensive operations.<br/>
+        Frequent instantiation and deletion of objects can put some pressure on CPU. Allocating an object on the
+	    heap and releasing it are (relatively) CPU-intensive operations.<br/>
         In our case, for each event, many hits may be created
 	and deleted at the end of each event. Thus the handling of hits may cause some
 	performance degradation in a complex application.<br/>
 	To mitigate this we use an ad-hoc <b><i>allocator</i></b> named <code>G4Allocator</code> that allows for an efficient re-use of memory and
-	avoid many granular instantiations and deletions of objects of the same kind.<br/>
+	avoids many granular instantiations and deletions of objects of the same kind.<br/>
 	The first time a hit is created, a memory <b><i>pool</i></b> is created that can hold
 	many hits (like in an array). Each time a hit is created
-	with this overwritten <code>new</code> operator we first look in this pool for an available
+	with this overloaded <code>new</code> operator we first look in this pool for an available
 	<b><i>pre-allocated memory location</i></b>. If an empty slot is available, we
 	re-use it, otherwise we expand the pool to accommodate more
-	hits. Each time a hit is deleted with this overwritten <code>delete</code>, this memory space is not freed but kept for future re-use.<br/><br/>
+        hits. Each time a hit is deleted with this overloaded <code>delete</code>, this memory space is not
+	    freed but kept for future re-use.<br/><br/>
 	With this technique we reduce substantially the new/delete cycles needed
 	for the simulation.<br/><br/>
 	An additional complication is that in multi-threading
 	environments special attention is needed for the use of allocators. 
 	An object in a worker thread instantiated with this allocator must be deleted by the same thread. 
-	The master thread (and other worker threads) may access such an object and get/set its contents, but cannot delete the object.<br/><br/>
-	<code>G4Allocator</code> must be used for each individual concrete class. It must not be used for a base class from which
+    Keep hits local to the worker that processes their event; do not share mutable hit pointers between workers.
+    Once attached to the event, the hit collections and their hits are deleted by Geant4 at event cleanup.
+    Do not delete them yourself or retain hit pointers across events.<br/><br/>
+    <code>G4Allocator</code> is an optional optimization, rather than a requirement for every hit class.
+    When used, it must be specific to each concrete class. It must not be used for a base class from which
 	several derived classes with different data members could be instantiated.
 	We recognize this is a topic that requires some
-	advanced knowledge of C++. But keep these code as they are so that you won't get bad surprise when you extend 
+        advanced knowledge of C++. But keep this allocator pattern so that you won't get unexpected behavior
+	    when you extend
 	the exercise code in the future.
 </div>
 
@@ -129,72 +136,74 @@ This exercise implements a single sensitive detector and one hit
 type. In Hands On 4 additional
 sensitive detectors are used with hits in the drift chambers and in
 the calorimeters. You can study that code to see additional types
-of hits (calorimeter hits are of some interest since <i>accumulate</i> energy
+of hits (calorimeter hits are of some interest since they <i>accumulate</i> energy
 from several steps instead of creating a new hit at each step).
 
 <h4>Solution</h4>
 
 <codeblock>
-	<div class="filename"> File: HodoscopeHit.hh</div>
-	<br/>
-
-	class HodoscopeHit : public G4VHit<br/>
-	<br/>{<br/>
-	public:<br/>
-	&emsp;HodoscopeHit(G4int i,G4double t) ;<br/>
-	&emsp;virtual ~HodoscopeHit() {}<br/>
-	<br/>
-	&emsp;inline void *operator new(size_t) ;<br/>
-	&emsp;inline void operator delete(void*aHit);<br/>
-	<br/>
-
-	<div class="tbmodified">
-		void Print();<br/>
-		<br/>
-		G4int GetID() const { return fId; }<br/>
-		<br/>
-		void SetTime(G4double val) { fTime = val; }<br/>
-		G4double GetTime() const { return fTime; }<br/>
-		<br/>
-		private:<br/>
-		&emsp;G4int fId;<br/>
-		&emsp;G4double fTime;<br/>
-	</div>
-	};<br/><br/>
-	<br/>
-	typedef G4THitsCollection&lt;HodoscopeHit&gt; HodoscopeHitsCollection; <br/>
-	<br/>
-	<div class="tbmodified">
-		extern G4ThreadLocal G4Allocator&lt;HodoscopeHit&gt;* HodoscopeHitAllocator;<br/>
-		<br/>
-		inline void* HodoscopeHit::operator new(size_t) <br/>{<br/>
-		&emsp; if (!HodoscopeHitAllocator)<br/>
-		&emsp;&emsp; HodoscopeHitAllocator = new G4Allocator&lt;HodoscopeHit&gt;;<br/>
-		&emsp; return (void*)HodoscopeHitAllocator-&gt;MallocSingle();<br/>
-		}<br/>
-		<br/>
-		inline void HodoscopeHit::operator delete(void*aHit) <br/>{<br/>
-		&emsp; HodoscopeHitAllocator-&gt;FreeSingle((HodoscopeHit*) aHit);<br/>
-		}<br/>
-	</div>
+    <div class="filename">File: HodoscopeHit.hh</div>
+    <div class="tbmodified">
+        #include "G4VHit.hh"<br/>
+        #include "G4THitsCollection.hh"<br/>
+        #include "G4Allocator.hh"<br/>
+        <br/>
+        class HodoscopeHit : public G4VHit<br/>
+        {<br/>
+        public:<br/>
+            HodoscopeHit(G4int i,G4double t);<br/>
+            virtual ~HodoscopeHit() {}<br/>
+            <br/>
+            inline void *operator new(size_t);<br/>
+            inline void operator delete(void*aHit);<br/>
+        <br/>
+            void Print() override;<br/>
+            <br/>
+            G4int GetID() const { return fId; }<br/>
+        <br/>
+            void SetTime(G4double val) { fTime = val; }<br/>
+            G4double GetTime() const { return fTime; }<br/>
+            <br/>
+        private:<br/>
+            G4int fId;<br/>
+            G4double fTime;<br/>
+        };<br/>
+        <br/>
+        typedef G4THitsCollection&lt;HodoscopeHit&gt; HodoscopeHitsCollection;<br/>
+        <br/>
+        extern G4ThreadLocal G4Allocator&lt;HodoscopeHit&gt;* HodoscopeHitAllocator;<br/>
+        <br/>
+        inline void* HodoscopeHit::operator new(size_t)<br/>
+        {<br/>
+            if (!HodoscopeHitAllocator)<br/>
+                HodoscopeHitAllocator = new G4Allocator&lt;HodoscopeHit&gt;;<br/>
+            return (void*)HodoscopeHitAllocator-&gt;MallocSingle();<br/>
+        }<br/>
+        <br/>
+        inline void HodoscopeHit::operator delete(void*aHit)<br/>
+        {<br/>
+            HodoscopeHitAllocator-&gt;FreeSingle((HodoscopeHit*) aHit);<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 
 
 <codeblock>
-	<div class="filename"> File: HodoscopeHit.cc</div>
-	<br/>
-	<div class="tbmodified">
-		G4ThreadLocal G4Allocator&lt;HodoscopeHit&gt;* HodoscopeHitAllocator = nullptr;<br/><br/>
-		HodoscopeHit::HodoscopeHit(G4int i,G4double t)<br/>
-		: G4VHit(), fId(i), fTime(t)<br/>
-		{}<br/>
-		<br/>
-		void HodoscopeHit::Print()<br/>
-		{<br/>
-		&emsp; G4cout &lt;&lt; " Hodoscope[" &lt;&lt; fId &lt;&lt; "] " &lt;&lt; fTime/ns &lt;&lt; " (nsec)" &lt;&lt; G4endl;<br/>
-		}<br/>
-	</div>
+    <div class="filename">File: HodoscopeHit.cc</div>
+    <div class="tbmodified">
+        G4ThreadLocal G4Allocator&lt;HodoscopeHit&gt;* HodoscopeHitAllocator = nullptr;<br/>
+        <br/>
+        HodoscopeHit::HodoscopeHit(G4int i,G4double t)<br/>
+        : G4VHit(), fId(i), fTime(t)<br/>
+        {}<br/>
+        <br/>
+        void HodoscopeHit::Print()<br/>
+        {<br/>
+            G4cout &lt;&lt; "  Hodoscope[" &lt;&lt; fId &lt;&lt; "] " &lt;&lt; fTime/ns &lt;&lt; " (nsec)"
+                &lt;&lt; G4endl;<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 
@@ -217,9 +226,11 @@ how the registering of hits with the Geant4 kernel works.<br/>
 <br/>
 
 What you need to do for this exercise is to modify the method
-<code>ProcessHits</code> and implement the logic to extract time and
-position. This is the method that Geant4 kernel will call every time a
-particle passes through the volume associated with this SD.
+<code>ProcessHits</code> and implement the logic to extract the tile ID and global time from each step
+with energy deposition. Geant4 calls this method for steps in the logical volume associated with this SD.
+This hit class does not record a position. It stores one hit per tile per event, keeping the earliest
+pre-step global time among steps with energy deposition. A time-of-flight measurement would require a
+separate comparison of timing information between detectors.
 
 
 <br/>
@@ -239,9 +250,9 @@ simulated step in the geometry volume.<br/><br/>
 	<br/>
 	<strong>Hint 3</strong>: More than one step can be done by the same particle in
 	a single volume (why?), in addition secondaries produced in the volume
-	will also make steps in the SD. This mean that for a given primary particle we
+	will also make steps in the SD. This means that for a given primary particle we
 	can have more than one call to the <code>ProcessHits</code>.
-	A realistic detector electronics will responds with a
+	A realistic detector electronics will respond with a
 	single measurement: to simulate this behavior every time a new step is
 	processed we check if the hit for the hodoscope tile that fired already
 	exists, if so we update the time information if the new hit happens
@@ -255,45 +266,62 @@ simulated step in the geometry volume.<br/><br/>
 
 <h4>Solution</h4>
 <codeblock>
-	<div class="filename"> File: HodoscopeSD.cc</div>
-	<br/>
-	G4bool HodoscopeSD::ProcessHits(G4Step* step, G4TouchableHistory*)<br/>
-	{<br/>
-	<div class="tbmodified">
-		G4double edep = step-&gt;GetTotalEnergyDeposit();<br/>
-		if (edep==0.) return true;<br/>
-		<br/>
-		G4StepPoint* preStepPoint = step-&gt;GetPreStepPoint();<br/>
-		<br/>
-		const G4TouchableHistory* touchable = preStepPoint-&gt;GetTouchable();<br/>
-		G4int copyNo = touchable-&gt;GetVolume()-&gt;GetCopyNo();<br/>
-		G4double hitTime = preStepPoint-&gt;GetGlobalTime();<br/>
-		<br/>
-		// check if this finger already has a hit<br/>
-		G4int ix = -1;<br/>
-		for (size_t i=0;i&lt;fHitsCollection-&gt;entries();i++)<br/>
-		{<br/>
-		&emsp; if ((*fHitsCollection)[i]-&gt;GetID()==copyNo)<br/>
-		&emsp; {<br/>
-		&emsp; &emsp; ix = i;<br/>
-		&emsp; &emsp; break;<br/>
-		&emsp; }<br/>
-		}<br/>
-		<br/>
-		if (ix&gt;=0) // if it has, then take the earlier time<br/>
-		{<br/>
-		&emsp; if ((*fHitsCollection)[ix]-&gt;GetTime()&gt;hitTime)<br/>
-		&emsp; { (*fHitsCollection)[ix]-&gt;SetTime(hitTime); }<br/>
-		}<br/>
-		else // if not, create a new hit and set it to the collection<br/>
-		{<br/>
-		&emsp; HodoscopeHit* hit = new HodoscopeHit(copyNo,hitTime);<br/>
-		&emsp; fHitsCollection-&gt;insert(hit);<br/>
-		}<br/>
-	</div>
-	<br/>
-	return true;<br/>
-
+    <div class="filename">File: HodoscopeSD.cc</div>
+    <div class="tbmodified">
+        G4bool HodoscopeSD::ProcessHits(G4Step* step, G4TouchableHistory*)<br/>
+        {<br/>
+            // =============================================<br/>
+            // Exercise 2 Step 2:<br/>
+            // Collect time information from G4Step.<br/>
+            // A simplified "ideal" hodoscope works as follows:<br/>
+            //  when a charged particle leaves some energy in the scintillator<br/>
+            //  tile, the hodoscope electronics registers the time when the hit<br/>
+            //  happened. We want to simulate this behavior. Remember more than<br/>
+            //  one hit can be registered, for the same event, in each sensitive<br/>
+            //  detector component.<br/>
+            // First: if there is no energy deposition in the tile, the detector<br/>
+            // did not trigger. Just return.<br/>
+            // Second: Get copyNo and hit-time from Step. You should use PreStepPoint<br/>
+            // Third: check if hits collection has already one hit for tile "copyNo".<br/>
+            //         if not create a new hit and add it to the detector, if hit<br/>
+            //        already exists set as time of the hit<br/>
+            //        min(thisHitTim,previousTime).<br/>
+            <br/>
+            G4double edep = step-&gt;GetTotalEnergyDeposit();<br/>
+            if (edep==0.) return true;<br/>
+            <br/>
+            G4StepPoint* preStepPoint = step-&gt;GetPreStepPoint();<br/>
+        <br/>
+            const G4TouchableHistory* touchable = preStepPoint-&gt;GetTouchable();<br/>
+            G4int copyNo = touchable-&gt;GetVolume()-&gt;GetCopyNo();<br/>
+            G4double hitTime = preStepPoint-&gt;GetGlobalTime();<br/>
+            <br/>
+            // check if this finger already has a hit<br/>
+            G4int ix = -1;<br/>
+            for (size_t i=0;i&lt;fHitsCollection-&gt;entries();i++)<br/>
+            {<br/>
+                if ((*fHitsCollection)[i]-&gt;GetID()==copyNo)<br/>
+                {<br/>
+                    ix = i;<br/>
+                    break;<br/>
+                }<br/>
+            }<br/>
+        <br/>
+            if (ix&gt;=0)<br/>
+                // if it has, then take the earlier time<br/>
+            {<br/>
+                if ((*fHitsCollection)[ix]-&gt;GetTime()&gt;hitTime)<br/>
+                { (*fHitsCollection)[ix]-&gt;SetTime(hitTime); }<br/>
+            }<br/>
+            else<br/>
+                // if not, create a new hit and set it to the collection<br/>
+            {<br/>
+                HodoscopeHit* hit = new HodoscopeHit(copyNo,hitTime);<br/>
+                fHitsCollection-&gt;insert(hit);<br/>
+            }    <br/>
+            return true;<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 
@@ -320,42 +348,53 @@ two instances are recognized by Geant4 only via their names.<br/><br/>
 
 
 We are going to modify the method
-<code>ConstructSDandField</code> in the DetectorCostruction class.
-If you are already a user of older version of Geant4
-(up to version 9.6) this is one of the new
-main features introduced in version 10.0 to be compatible with multi-threading.
-To reduce memory consumption geometry is
-shared among threads, but sensitive-detectors are not.
+<code>ConstructSDandField</code> in the <code>DetectorConstruction</code> class.
+This method creates the sensitive detectors and field objects for each worker in a multithreaded run.
+Geometry is shared, while sensitive detectors, hit collections, and hit allocators belong to the worker.
+The field is created once per worker and registered with <code>G4AutoDelete</code> for cleanup.
+The field manager owns its chord finder and is managed by Geant4's field-manager store.
 
 
 <h4>Solution</h4>
 <codeblock>
-	<div class="filename"> File: DetectorConstruction.cc</div>
-	<br/>
-	&nbsp;void DetectorConstruction::ConstructSDandField()<br/>
-	{<br/>
-	<div class="tbmodified">
-		&emsp; // sensitive detectors -----------------------------------------------------<br/>
-		&emsp; G4SDManager* SDman = G4SDManager::GetSDMpointer();<br/>
-		&emsp; G4String SDname;<br/>
-		&emsp; <br/>
-		&emsp; G4VSensitiveDetector* hodoscope1 = new HodoscopeSD(SDname="/hodoscope1");<br/>
-		&emsp; SDman-&gt;AddNewDetector(hodoscope1);<br/>
-		&emsp; fHodoscope1Logical-&gt;SetSensitiveDetector(hodoscope1);<br/>
-		<br/>
-		&emsp; G4VSensitiveDetector* hodoscope2 = new HodoscopeSD(SDname="/hodoscope2");<br/>
-		&emsp; SDman-&gt;AddNewDetector(hodoscope2);<br/>
-		&emsp; fHodoscope2Logical-&gt;SetSensitiveDetector(hodoscope2);<br/>
-	</div>
-	<br/>
-	&emsp; // magnetic field ---------------------------------------------------------- <br/>
-	&emsp; fMagneticField = new MagneticField(); <br/>
-	&emsp; fFieldMgr = new G4FieldManager(); <br/>
-	&emsp; fFieldMgr-&gt;SetDetectorField(fMagneticField); <br/>
-	&emsp; fFieldMgr-&gt;CreateChordFinder(fMagneticField); <br/>
-	&emsp; G4bool forceToAllDaughters = true; <br/>
-	&emsp; fMagneticLogical-&gt;SetFieldManager(fFieldMgr, forceToAllDaughters); <br/>
-	}
+    <div class="filename">File: DetectorConstruction.cc</div>
+    <div class="tbmodified">
+        #include "G4AutoDelete.hh"<br/>
+        <br/>
+        void DetectorConstruction::ConstructSDandField()<br/>
+        {<br/>
+            // =============================================<br/>
+            // Exercise 2 Step 3:<br/>
+            // Add a Sensitive detector to the two hodoscopes<br/>
+            //   with names /hodoscope{1,2}.<br/>
+           <br/>
+            // sensitive detectors -----------------------------------------------------<br/>
+            G4SDManager* SDman = G4SDManager::GetSDMpointer();<br/>
+            G4String SDname;<br/>
+            <br/>
+            G4VSensitiveDetector* hodoscope1 <br/>
+              = new HodoscopeSD(SDname="/hodoscope1");<br/>
+            SDman-&gt;AddNewDetector(hodoscope1);<br/>
+            fHodoscope1Logical-&gt;SetSensitiveDetector(hodoscope1);<br/>
+        <br/>
+            G4VSensitiveDetector* hodoscope2 <br/>
+              = new HodoscopeSD(SDname="/hodoscope2");<br/>
+            SDman-&gt;AddNewDetector(hodoscope2);<br/>
+            fHodoscope2Logical-&gt;SetSensitiveDetector(hodoscope2);<br/>
+            <br/>
+            // magnetic field ----------------------------------------------------------<br/>
+            if (!fMagneticField)<br/>
+            {<br/>
+                fMagneticField = new MagneticField();<br/>
+                G4AutoDelete::Register(fMagneticField);<br/>
+            }<br/>
+            fFieldMgr = new G4FieldManager();<br/>
+            fFieldMgr-&gt;SetDetectorField(fMagneticField);<br/>
+            fFieldMgr-&gt;CreateChordFinder(fMagneticField);<br/>
+            G4bool forceToAllDaughters = true;<br/>
+            fMagneticLogical-&gt;SetFieldManager(fFieldMgr, forceToAllDaughters);<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 

@@ -27,6 +27,7 @@
 /gui/addButton gun "neutron" "/gun/particle neutron"
 /gui/addButton gun "proton"  "/gun/particle proton"
 /gui/addButton gun "Random Primary type"  "/tutorial/generator/randomizePrimary true"
+/gui/addButton gun "Fixed Primary type"   "/tutorial/generator/randomizePrimary false"
 /gui/addButton gun "p=100 MeV" "/tutorial/generator/momentum 0.1 GeV"
 /gui/addButton gun "p=500 MeV" "/tutorial/generator/momentum 0.5 GeV"
 /gui/addButton gun "p=1 GeV" "/tutorial/generator/momentum 1 GeV"

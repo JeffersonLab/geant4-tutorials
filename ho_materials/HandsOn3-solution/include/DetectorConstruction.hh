@@ -41,6 +41,7 @@
 class MagneticField;
 
 class G4VPhysicalVolume;
+class G4UserLimits;
 class G4Material;
 class G4VSensitiveDetector;
 class G4VisAttributes;
@@ -77,6 +78,7 @@ private:
     G4LogicalVolume* fCellLogical;
     G4LogicalVolume* fHadCalScintiLogical;
     G4LogicalVolume* fMagneticLogical;
+    G4UserLimits* fStepLimit;
     
     std::vector<G4VisAttributes*> fVisAttributes;
     

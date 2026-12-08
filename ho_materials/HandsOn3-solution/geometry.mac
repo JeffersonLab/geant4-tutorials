@@ -1,0 +1,18 @@
+# Run sequentially: G4RUN_MANAGER_TYPE=Serial ./G4tut geometry.mac
+# Each geometry change is followed by a single-event run.
+/run/verbose 1
+/tutorial/detector/armAngle 0 deg
+/run/initialize
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle proton
+/tutorial/field/value 0 tesla
+/run/beamOn 1
+/tutorial/detector/armAngle 30 deg
+/tutorial/field/value 1 tesla
+/run/beamOn 1
+/tutorial/detector/armAngle 60 deg
+/tutorial/field/value 0.2 tesla
+/run/beamOn 1

@@ -66,15 +66,23 @@ Macros copied into build
 - electron.mac: one electron at 1 GeV/c with no beam spread for Exercise 2.b.
 - scoring.mac: 2000 electrons at 1 GeV/c, a 30 x 6 x 10 mesh, and four CSV outputs.
   Requires the calorimeter and scoring manager from Exercises 2.a and 3.a.
-- draw.mac and drawSlice.mac: projections and xy slices after scoring, using an
-  already open viewer. They are visualization macros, not batch scoring macros.
+- draw.mac and drawSlice.mac: four xy slices after scoring, using an already
+  open viewer. A fresh score-only scene prevents geometry and earlier projections
+  from hiding the slices. These are visualization macros, not batch scoring macros.
 - init_vis.mac and vis.mac: interactive initialization and viewer configuration.
 - gui.mac and icons.mac: supported GUI menus and icons, loaded for GUI sessions.
 
 For a batch scoring run, use "G4FORCENUMBEROFTHREADS=2 ./G4tut scoring.mac".
 Reduce /run/beamOn in your copied macro for a shorter run. For an interactive
 scoring session, enter /vis/disable, then /control/execute scoring.mac, followed
-by /control/execute draw.mac. The drawing macro re-enables visualization.
+by /control/execute draw.mac. The drawing macro re-enables visualization and
+shows slices 0, 3, 6, and 9 together. It refreshes the empty scene before drawing
+so the first slice is retained. The fixed color range is 0 to 800 gamma steps;
+colors can differ from the old tutorial image with different beam settings or seeds.
+To inspect a single projection, use /score/drawProjection boxMesh_1 eDep after
+running draw.mac; this replaces the slices. Substitute nOfStepGamma,
+nOfStepEMinus, or nOfStepEPlus to inspect the other quantities. Run draw.mac
+again to return to the four-slice view.
 
 The calorimeter has full dimensions 300 x 60 x 100 cm and a global center at
 (0, 0, 8 m). The matching mesh uses half-lengths 150, 30, and 50 cm. Its bins are

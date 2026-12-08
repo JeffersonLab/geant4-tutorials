@@ -1,0 +1,11 @@
+# Two fixed 1 GeV/c protons through aligned arms with the field off.
+/run/verbose 1
+/tutorial/detector/armAngle 0 deg
+/run/initialize
+/tutorial/field/value 0 tesla
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle proton
+/run/beamOn 2

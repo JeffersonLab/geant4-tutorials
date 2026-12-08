@@ -31,6 +31,7 @@
 #include "MagneticField.hh"
 
 #include "G4GenericMessenger.hh"
+#include "G4ApplicationState.hh"
 #include "G4SystemOfUnits.hh"
 #include "globals.hh"
 
@@ -71,6 +72,7 @@ void MagneticField::DefineCommands()
       = fMessenger->DeclareMethodWithUnit("value","tesla",
                                   &MagneticField::SetField, 
                                   "Set field strength.");
+    valueCmd.SetStates(G4State_PreInit, G4State_Idle);
     valueCmd.SetParameterName("field", true);
     valueCmd.SetDefaultValue("1.");
 }

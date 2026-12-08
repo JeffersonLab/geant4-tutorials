@@ -5,9 +5,8 @@
 </div><br/>
 
 There are 6 steps involved in this exercise to build the geometry.<br/>
-The application will compile and work correctly only when the first 5
-steps are completed (however it is a good idea to try to compile at
-each step to fix early trivial errors).<br/>
+The supplied problem already compiles and runs with an incomplete second arm. Rebuild after each step
+and inspect the newly added volumes; the full second-arm geometry requires the first five steps.<br/>
 
 The last step is optional because it has the goal
 to change visualization attributes (colors of geometry elements) and
@@ -21,10 +20,10 @@ Reminder on different ways to create a geometry setup:
 		via <code>G4PVPlacement</code> (these have been already covered in <a
 				href="../HandsOn2/index.html#ho2_intro">Hands On 2</a>).
 	</li>
-	<li>You you can place multiple copies of the same logical volumes via
+	<li>You can place multiple copies of the same logical volumes via
 		multiple placements.
 	</li>
-	<li>Or you can use of <code>G4PVParametrised</code> to place multiple copies
+	<li>Or you can use <code>G4PVParametrised</code> to place multiple copies
 		of the same volume with dimensions/position <i>parametrised</i>
 		by the <i>copy number</i>.
 	</li>
@@ -46,12 +45,13 @@ Implement the second hodoscope.
 
 The second hodoscope is composed of 25 planes of dimensions: <b>10x40x1 cm</b>.<br/>
 
-The hodoscopes tiles are composed of scintillator material. <br/><br/>
+The hodoscope tiles are composed of scintillator material. <br/><br/>
 
 <ul>
 	<li>Instantiate a single shape and a single logical volume.</li>
 	<li>Place 25 physical volume placements in the second arm <code>mother volume</code> (this mother volume is already created).
-		Each tile is positioned at Y=Z=0 with respect to the mother volume, while the X coordinates depends on the tile number.
+                Each tile is positioned at Y=Z=0 with respect to the mother volume, while the X coordinates
+		    depend on the tile number.
 	</li>
 </ul>
 
@@ -156,7 +156,7 @@ five times, each chamber gets its own wire plane.
 <br/><br/>
 We are reducing the number of class instances needed for the description
 of our geometry (and thus reducing the memory footprint of our
-application, beside making the code more compact and readable).
+application, besides making the code more compact and readable).
 
 
 <h4>Solution</h4>
@@ -184,30 +184,30 @@ Build an electromagnetic calorimeter.
 
 <br/><br/>
 
-An electromagnetic calorimeter has the goal to measure the energy
+An electromagnetic calorimeter aims to measure the energy
 of absorbed particles. <br/>
 
-Its dimensions are such that an electron or gamma of the typical beam energy is fully absorbed,
-while hadrons (such as protons), only leave a fraction of their
-energy in an electromagnetic calorimeter (because it is <i>too short</i>).
+Its dimensions are chosen to contain most of an electron or gamma shower at the typical beam energy;
+complete containment is not guaranteed. Hadrons, such as protons, can leave only part of their energy in
+this electromagnetic calorimeter before reaching the hadronic calorimeter.
 
 <br/><br/>
 
 In our example we implement a homogeneous calorimeter made of a matrix of CsI
-crystals (a charged particles emits light when interacting with this
-material, the quantity of light produced is proportional to the
-energy lost by the particle).
+crystals. Real CsI scintillators produce light when energy is deposited, but this application uses
+<code>FTFP_BERT</code> with step limiting and does not simulate optical scintillation or photodetector readout.
 
 <br/><br/>
 
 <ul>
 	<li>
 		Build a 300x60x30 cm CsI calorimeter. The calorimeter is made of a
-		matrix of <b>15x15x30 cm</b> crystals. Instead of using placements we show
+                matrix of <b>15x15x30 cm</b> crystals: 20 columns and 4 rows, for 80 crystals in total. Instead
+		    of using placements we show
 		how to use <code>parametrised</code> solids. The idea is that the position of the
 		placement is a function of the crystal number. The parametrization
 		class is already available for you in
-		<code>CellParametrisation</code>.
+		<code>CellParameterisation</code>.
 	</li>
 
 	<li>
@@ -229,7 +229,7 @@ energy lost by the particle).
 	// Step 4: Build CsI EM-calorimeter of (300,60,30)cm<br/>
 	// placed at (0,0,2)m in the second arm.<br/>
 	// The calorimeter is made of 80 cells,<br/>
-	// parametrised according to CellParametrisation<br/>
+	// parametrised according to CellParameterisation<br/>
 	// G4VPVParameterisation concrete instance.<br/>
 	// This class parametrize the position of each cell depending<br/>
 	// on its copy number.<br/>
@@ -274,8 +274,14 @@ here).
 
 <br/><br/>
 
-Implement the calorimeter using replicas to slice a larger volume into
-smaller units. <br/>
+Implement the calorimeter using replicas to slice a larger volume into smaller units.
+Replicas completely fill their mother volume along the chosen axis and must be its only daughter placement.
+Each replica level below has its own mother logical volume. Normal placements, such as the scintillator tile,
+can be placed inside a replica. See the
+<a href=
+https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Detector/Geometry/geomPhysical.html
+>
+physical-volume guide</a>.<br/>
 
 <ul>
 	<li>Each cell has 20 layers of 4 cm thick lead plate and 1 cm
@@ -327,18 +333,31 @@ smaller units. <br/>
 </ul>
 
 You can now test the setup. <br/><br/>
-Use UI commands <code>/tutorial/detector/armAngle</code>,
-<code>/tutorial/field/value</code> to move the second arm and set the
-magnetic field.<br/><br/>
+In the sequential interactive session started in the introduction, use these commands between runs:
+<div class="UIcommand">
+    /tutorial/detector/armAngle 30 deg<br/>
+    /tutorial/field/value 1 tesla<br/>
+    /run/beamOn 1
+</div>
+The arm angle can also be set before <code>/run/initialize</code>; the field command becomes available after
+initialization. Neither command may be used while events are being processed.<br/><br/>
 
-The methods <code>DefineCommands</code> gives an example on how
+For a reproducible sequence of three single-event runs at different arm angles and field values:
+<codeblock>
+    $ G4RUN_MANAGER_TYPE=Serial ./G4tut geometry.mac
+</codeblock>
+
+The <code>DefineCommands</code> methods give examples of how
 to define application specific commands (this is an advanced topic not
 discussed in this Hands-On). Use the
 <code>help</code> UI command to get help on commands.<br/><br/>
 
 <div class="warning">
-	Note that the geometry can be changed only between
-	runs. <br/>
+    Use a sequential session for this interactive geometry exercise. The guide documents restrictions on
+    <a href=
+https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Detector/Geometry/geomDynamic.html
+>
+    dynamic geometry in multithreaded runs</a>. A fixed geometry can still be used with multiple workers.
 </div>
 
 

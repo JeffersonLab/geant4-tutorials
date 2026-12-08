@@ -34,6 +34,8 @@
 #include "HodoscopeSD.hh"
 
 #include "G4FieldManager.hh"
+#include "G4AutoDelete.hh"
+#include "G4ApplicationState.hh"
 #include "G4TransportationManager.hh"
 #include "G4Mag_UsualEqRhs.hh"
 
@@ -76,7 +78,7 @@ DetectorConstruction::DetectorConstruction()
   fHodoscope1Logical(0), fHodoscope2Logical(0),
   fWirePlane1Logical(0), fWirePlane2Logical(0),
   fCellLogical(0), fHadCalScintiLogical(0),
-  fMagneticLogical(0),
+  fMagneticLogical(0), fStepLimit(nullptr),
   fVisAttributes(),
   fArmAngle(30.*deg), fArmRotation(0), fSecondArmPhys(0)
 
@@ -94,6 +96,7 @@ DetectorConstruction::~DetectorConstruction()
 {
     delete fArmRotation;
     delete fMessenger;
+    delete fStepLimit;
     
     for (G4int i=0; i<G4int(fVisAttributes.size()); ++i) 
     {
@@ -146,8 +149,8 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                       false,0,checkOverlaps);
     
     // set step limit in tube with magnetic field  
-    G4UserLimits* userLimits = new G4UserLimits(1*m);
-    fMagneticLogical->SetUserLimits(userLimits);
+    if (!fStepLimit) fStepLimit = new G4UserLimits(1*m);
+    fMagneticLogical->SetUserLimits(fStepLimit);
     
     // first arm
     G4VSolid* firstArmSolid 
@@ -210,7 +213,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     // Complete full geometry.
     // Note that second arm, by default is rotated of
     // 30 deg.
-    // Step 1: Add an hodoscope with dimensions (X,Y,Z):
+    // Step 1: Add a hodoscope with dimensions (X,Y,Z):
     //         (10,40,1)cm made of scintillator.
     //         There are 25 planes placed at Y,Z=0 (w.r.t. mother volume)
     // hodoscopes in second arm
@@ -257,11 +260,11 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     // Step 4: Build CsI EM-calorimeter of (300,60,30)cm
     //         placed at (0,0,2)m in the second arm.
     //         The calorimeter is made of 80 cells,
-    //         parametrised according to CellParametrisation
+    //         parametrised according to CellParameterisation
     //         G4VPVParameterisation concrete instance.
-    //         This class paramtrises the position of each cell depending
+    //         This class parameterises the position of each cell depending
     //         on its copy number.
-    //         The cells are cubes of dimension 15 cm.
+    //         The 80 cells form a 20 x 4 array; each cell is 15 x 15 x 30 cm.
     //         (you could use placements or replicas, but here
     //         we show how to use parametrisations to build geometry)
     // CsI calorimeter
@@ -287,9 +290,9 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     //         The calorimeter absorber is made of lead. It is divided in
     //         columns (or towers) of (30,60,100)cm. Use replica along X-axis
     //         for columns.
-    //         A tower is composed of cells, "stakced" along Y-axis
+    //         A tower is composed of cells, "stacked" along Y-axis
     //         Each column is made of cells of (30,30,100)cm.
-    //         A cells has "layers" along Z-axis. Each layer has dimensions
+    //         A cell has "layers" along Z-axis. Each layer has dimensions
     //         (30,30,5)cm. Also in this case use replicas.
     //         Finally in each layer there is a tile of scintillator material
     //         of dimensions (30,30,1)cm
@@ -419,7 +422,11 @@ void DetectorConstruction::ConstructSDandField()
     fHodoscope2Logical->SetSensitiveDetector(hodoscope2);
     
     // magnetic field ----------------------------------------------------------
-    fMagneticField = new MagneticField();
+    if (!fMagneticField)
+    {
+        fMagneticField = new MagneticField();
+        G4AutoDelete::Register(fMagneticField);
+    }
     fFieldMgr = new G4FieldManager();
     fFieldMgr->SetDetectorField(fMagneticField);
     fFieldMgr->CreateChordFinder(fMagneticField);
@@ -470,15 +477,10 @@ void DetectorConstruction::ConstructMaterials()
 
 void DetectorConstruction::SetArmAngle(G4double val)
 {
-    if (!fSecondArmPhys)
-    {
-        G4cerr << "Detector has not yet been constructed." << G4endl;
-        return;
-    }
-    
     fArmAngle = val;
     *fArmRotation = G4RotationMatrix();  // make it unit vector
     fArmRotation->rotateY(fArmAngle);
+    if (!fSecondArmPhys) return;
     G4double x = -5.*m * std::sin(fArmAngle);
     G4double z = 5.*m * std::cos(fArmAngle);
     fSecondArmPhys->SetTranslation(G4ThreeVector(x,0.,z));
@@ -501,6 +503,7 @@ void DetectorConstruction::DefineCommands()
       = fMessenger->DeclareMethodWithUnit("armAngle","deg",
                                   &DetectorConstruction::SetArmAngle, 
                                   "Set rotation angle of the second arm.");
+    armAngleCmd.SetStates(G4State_PreInit, G4State_Idle);
     armAngleCmd.SetParameterName("angle", true);
     armAngleCmd.SetRange("angle>=0. && angle<180.");
     armAngleCmd.SetDefaultValue("30.");
