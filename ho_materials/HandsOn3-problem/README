@@ -36,26 +36,29 @@ For a fixed-geometry batch run with two workers on a multithreaded build:
 
 Start an interactive session for the geometry exercises:
 
-  G4RUN_MANAGER_TYPE=Serial ./G4tut
+  ./G4tut
 
 This requires an available viewer and display. Set G4VIS_DEFAULT_DRIVER to a
 supported driver if necessary; use batch macros when no display is available.
-A sequential session avoids the dynamic-geometry restrictions of multithreaded
-runs. User-defined geometry commands are available only before initialization
-and between runs; the field command becomes available after initialization.
+Arm rotation and field changes work with sequential and multithreaded run
+managers. Make changes between runs, while no events are being processed.
+The arm-angle command notifies the run manager with GeometryHasBeenModified(),
+so the geometry is updated before the next run. The field command is propagated
+to the workers. The arm angle can also be set before initialization; the field
+command becomes available after initialization.
 
 MACROS
 
   run1.mac      100 events with the default beam, angle, and field.
   smoke.mac     Two fixed protons, aligned arms, field off; no visualization.
-  geometry.mac  Three single-event runs at 0, 30, and 60 degrees; run sequentially.
+  geometry.mac  Three 100-event runs at 0, 30, and 60 degrees; supports multiple workers.
   init_vis.mac  Initializes the kernel and executes vis.mac for interactive use.
   gui.mac       Adds particle, field, arm-angle, and viewer controls to the GUI.
 
 Examples from the build directory:
 
   G4FORCENUMBEROFTHREADS=2 ./G4tut smoke.mac
-  G4RUN_MANAGER_TYPE=Serial ./G4tut geometry.mac
+  ./G4tut geometry.mac
 
 The problem intentionally leaves geometry, hit allocation, sensitive-detector
 processing and event-output exercises unfinished. Follow the Exercise markers.

@@ -333,7 +333,7 @@ physical-volume guide</a>.<br/>
 </ul>
 
 You can now test the setup. <br/><br/>
-In the sequential interactive session started in the introduction, use these commands between runs:
+In the interactive session started in the introduction, use these commands between runs:
 <div class="UIcommand">
     /tutorial/detector/armAngle 30 deg<br/>
     /tutorial/field/value 1 tesla<br/>
@@ -342,9 +342,9 @@ In the sequential interactive session started in the introduction, use these com
 The arm angle can also be set before <code>/run/initialize</code>; the field command becomes available after
 initialization. Neither command may be used while events are being processed.<br/><br/>
 
-For a reproducible sequence of three single-event runs at different arm angles and field values:
+For three 100-event runs at different arm angles and field values:
 <codeblock>
-    $ G4RUN_MANAGER_TYPE=Serial ./G4tut geometry.mac
+    $ ./G4tut geometry.mac
 </codeblock>
 
 The <code>DefineCommands</code> methods give examples of how
@@ -352,12 +352,10 @@ to define application specific commands (this is an advanced topic not
 discussed in this Hands-On). Use the
 <code>help</code> UI command to get help on commands.<br/><br/>
 
-<div class="warning">
-    Use a sequential session for this interactive geometry exercise. The guide documents restrictions on
-    <a href=
-https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Detector/Geometry/geomDynamic.html
->
-    dynamic geometry in multithreaded runs</a>. A fixed geometry can still be used with multiple workers.
+<div class="info">
+    Arm rotation works with sequential and multithreaded run managers. The arm-angle command calls
+    <code>GeometryHasBeenModified()</code>, so Geant4 updates the geometry before processing the next run.
+    Change the angle and field between runs, while no events are being processed.
 </div>
 
 
