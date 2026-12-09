@@ -53,8 +53,8 @@ https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/User
 >merging</a>
 	of results from worker threads to master thread
 	(e.g. sum the partial results of each thread into a <i>global</i>
-    result). This will be covered in Hands On 4.
-    <code>Build()</code> also runs in sequential mode. In Hands On 3, <code>BuildForMaster()</code> is empty
+    result). This will be covered in Hands On 4.<br/>
+    In Hands On 3, <code>BuildForMaster()</code> is empty
     because there is no run action to collect results on the master.
 </div>
 
@@ -105,16 +105,13 @@ The event owns the registered collections and their hits; do not delete them man
 
 
 <h4>Solution</h4>
+
+Replace the existing code with the implementation below.
+
 <codeblock>
     <div class="filename">File: EventAction.cc</div>
     <div class="tbmodified">
-        void EventAction::EndOfEventAction(const G4Event* event)<br/>
-        {<br/>
-            // =============================================<br/>
-            // Exercise 3<br/>
-            // Print on screen the hits of the hodoscope<br/>
-            // Step 1: Get the hits collection of this event<br/>
-        <br/>
+
             <br/>
             G4HCofThisEvent* hce = event-&gt;GetHCofThisEvent();<br/>
             if (!hce) <br/>
@@ -186,8 +183,7 @@ The event owns the registered collections and their hits; do not delete them man
                 HodoscopeHit* hit = (*hHC2)[i];<br/>
                 hit-&gt;Print();<br/>
             }<br/>
-            <br/>
-        }<br/>
+
     </div>
 </codeblock>
 

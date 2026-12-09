@@ -1,5 +1,5 @@
 # Run with the default run manager: ./G4tut geometry.mac
-# Each angle/field change is made between 100-event runs; multiple workers are supported.
+# Each angle/field change is made between 100-event runs.
 /run/verbose 1
 /tutorial/detector/armAngle 0 deg
 /run/initialize

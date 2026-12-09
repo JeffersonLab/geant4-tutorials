@@ -42,6 +42,12 @@ Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 <br/>
 
 
+This geometry should be displayed:
+<br/><br/>
+
+<img src="initial.png" width=###IMAGES_WIDTH/>
+<br/><br/>
+
 For a batch run without a display, run from the same build directory:
 <codeblock>
     $ ./G4tut run1.mac
@@ -49,21 +55,15 @@ For a batch run without a display, run from the same build directory:
 
 This simulates 100 events.
 
-The initial problem does not print hodoscope hits until those exercises are implemented.
-The completed solution prints a hit count and times for each hodoscope. For a short check, use
-<code>smoke.mac</code> instead of <code>run1.mac</code>.
-<br/>
 
 The interactive command above requires
 an available visualization driver and a working display; use batch mode when no display is available.
 <code>vis.mac</code> opens the default viewer, which can also be selected with
     <code>G4VIS_DEFAULT_DRIVER</code>.
 <br/>
-This geometry should be displayed:
-<br/><br/>
 
-<img src="initial.png" width=###IMAGES_WIDTH/>
-<br/><br/>
+
+<h2> End Goal</h2>
 
 This application extends the Hands On 2 layout into a two-arm spectrometer. It adds a central magnetic
 field of 1 Tesla and starts with the second arm rotated by 30 degrees.
@@ -71,10 +71,8 @@ The first arm is already defined; in the first exercise you will complete the se
 
 <br/><br/>
 
-The second arm can be rotated between runs and the magnetic-field value can also be changed at run time using
-user-defined UI commands. These changes work with sequential and multithreaded run managers.
-Change the settings between runs, while no events are being processed; the next run uses the updated geometry
-and field.<br/>
+The second arm can be rotated between runs and the magnetic-field value can also be changed at run time,
+between runs, using user-defined UI commands.<br/>
 At the end of this hands on the complete geometry will look like this:
 <br/><br/>
 

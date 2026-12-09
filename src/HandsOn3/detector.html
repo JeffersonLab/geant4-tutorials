@@ -141,13 +141,11 @@ from several steps instead of creating a new hit at each step).
 
 <h4>Solution</h4>
 
+Replace the current implementation with the code below (keep the typedef at the bottom).
+
 <codeblock>
     <div class="filename">File: HodoscopeHit.hh</div>
     <div class="tbmodified">
-        #include "G4VHit.hh"<br/>
-        #include "G4THitsCollection.hh"<br/>
-        #include "G4Allocator.hh"<br/>
-        <br/>
         class HodoscopeHit : public G4VHit<br/>
         {<br/>
         public:<br/>
@@ -191,13 +189,18 @@ from several steps instead of creating a new hit at each step).
 
 <codeblock>
     <div class="filename">File: HodoscopeHit.cc</div>
+    //HodoscopeHitAllocator<br/>
     <div class="tbmodified">
         G4ThreadLocal G4Allocator&lt;HodoscopeHit&gt;* HodoscopeHitAllocator = nullptr;<br/>
-        <br/>
+    </div>
+    //Constructor<br/>
+    <div class="tbmodified">
         HodoscopeHit::HodoscopeHit(G4int i,G4double t)<br/>
         : G4VHit(), fId(i), fTime(t)<br/>
         {}<br/>
-        <br/>
+    </div>
+    //Print<br/>
+    <div class="tbmodified">
         void HodoscopeHit::Print()<br/>
         {<br/>
             G4cout &lt;&lt; "  Hodoscope[" &lt;&lt; fId &lt;&lt; "] " &lt;&lt; fTime/ns &lt;&lt; " (nsec)"
@@ -265,61 +268,39 @@ simulated step in the geometry volume.<br/><br/>
 
 
 <h4>Solution</h4>
+Insert this code before the existing <code>return true;</code> in <code>ProcessHits</code>:
 <codeblock>
     <div class="filename">File: HodoscopeSD.cc</div>
+    // Exercise 2 Step 2:<br/>
     <div class="tbmodified">
-        G4bool HodoscopeSD::ProcessHits(G4Step* step, G4TouchableHistory*)<br/>
+        G4double edep = step-&gt;GetTotalEnergyDeposit();<br/>
+        if (edep==0.) return true;<br/>
+        <br/>
+        G4StepPoint* preStepPoint = step-&gt;GetPreStepPoint();<br/>
+        <br/>
+        const G4TouchableHistory* touchable = preStepPoint-&gt;GetTouchable();<br/>
+        G4int copyNo = touchable-&gt;GetVolume()-&gt;GetCopyNo();<br/>
+        G4double hitTime = preStepPoint-&gt;GetGlobalTime();<br/>
+        <br/>
+        G4int ix = -1;<br/>
+        for (size_t i=0;i&lt;fHitsCollection-&gt;entries();i++)<br/>
         {<br/>
-            // =============================================<br/>
-            // Exercise 2 Step 2:<br/>
-            // Collect time information from G4Step.<br/>
-            // A simplified "ideal" hodoscope works as follows:<br/>
-            //  when a charged particle leaves some energy in the scintillator<br/>
-            //  tile, the hodoscope electronics registers the time when the hit<br/>
-            //  happened. We want to simulate this behavior. Remember more than<br/>
-            //  one hit can be registered, for the same event, in each sensitive<br/>
-            //  detector component.<br/>
-            // First: if there is no energy deposition in the tile, the detector<br/>
-            // did not trigger. Just return.<br/>
-            // Second: Get copyNo and hit-time from Step. You should use PreStepPoint<br/>
-            // Third: check if hits collection has already one hit for tile "copyNo".<br/>
-            //         if not create a new hit and add it to the detector, if hit<br/>
-            //        already exists set as time of the hit<br/>
-            //        min(thisHitTim,previousTime).<br/>
-            <br/>
-            G4double edep = step-&gt;GetTotalEnergyDeposit();<br/>
-            if (edep==0.) return true;<br/>
-            <br/>
-            G4StepPoint* preStepPoint = step-&gt;GetPreStepPoint();<br/>
-        <br/>
-            const G4TouchableHistory* touchable = preStepPoint-&gt;GetTouchable();<br/>
-            G4int copyNo = touchable-&gt;GetVolume()-&gt;GetCopyNo();<br/>
-            G4double hitTime = preStepPoint-&gt;GetGlobalTime();<br/>
-            <br/>
-            // check if this finger already has a hit<br/>
-            G4int ix = -1;<br/>
-            for (size_t i=0;i&lt;fHitsCollection-&gt;entries();i++)<br/>
+            if ((*fHitsCollection)[i]-&gt;GetID()==copyNo)<br/>
             {<br/>
-                if ((*fHitsCollection)[i]-&gt;GetID()==copyNo)<br/>
-                {<br/>
-                    ix = i;<br/>
-                    break;<br/>
-                }<br/>
+                ix = i;<br/>
+                break;<br/>
             }<br/>
+        }<br/>
         <br/>
-            if (ix&gt;=0)<br/>
-                // if it has, then take the earlier time<br/>
-            {<br/>
-                if ((*fHitsCollection)[ix]-&gt;GetTime()&gt;hitTime)<br/>
-                { (*fHitsCollection)[ix]-&gt;SetTime(hitTime); }<br/>
-            }<br/>
-            else<br/>
-                // if not, create a new hit and set it to the collection<br/>
-            {<br/>
-                HodoscopeHit* hit = new HodoscopeHit(copyNo,hitTime);<br/>
-                fHitsCollection-&gt;insert(hit);<br/>
-            }    <br/>
-            return true;<br/>
+        if (ix&gt;=0)<br/>
+        {<br/>
+            if ((*fHitsCollection)[ix]-&gt;GetTime()&gt;hitTime)<br/>
+            { (*fHitsCollection)[ix]-&gt;SetTime(hitTime); }<br/>
+        }<br/>
+        else<br/>
+        {<br/>
+            HodoscopeHit* hit = new HodoscopeHit(copyNo,hitTime);<br/>
+            fHitsCollection-&gt;insert(hit);<br/>
         }<br/>
     </div>
 </codeblock>
@@ -356,44 +337,22 @@ The field manager owns its chord finder and is managed by Geant4's field-manager
 
 
 <h4>Solution</h4>
+Insert this code before the existing magnetic-field setup in <code>ConstructSDandField</code>:
 <codeblock>
     <div class="filename">File: DetectorConstruction.cc</div>
     <div class="tbmodified">
-        #include "G4AutoDelete.hh"<br/>
+        G4SDManager* SDman = G4SDManager::GetSDMpointer();<br/>
+        G4String SDname;<br/>
         <br/>
-        void DetectorConstruction::ConstructSDandField()<br/>
-        {<br/>
-            // =============================================<br/>
-            // Exercise 2 Step 3:<br/>
-            // Add a Sensitive detector to the two hodoscopes<br/>
-            //   with names /hodoscope{1,2}.<br/>
-           <br/>
-            // sensitive detectors -----------------------------------------------------<br/>
-            G4SDManager* SDman = G4SDManager::GetSDMpointer();<br/>
-            G4String SDname;<br/>
-            <br/>
-            G4VSensitiveDetector* hodoscope1 <br/>
-              = new HodoscopeSD(SDname="/hodoscope1");<br/>
-            SDman-&gt;AddNewDetector(hodoscope1);<br/>
-            fHodoscope1Logical-&gt;SetSensitiveDetector(hodoscope1);<br/>
+        G4VSensitiveDetector* hodoscope1<br/>
+          = new HodoscopeSD(SDname="/hodoscope1");<br/>
+        SDman-&gt;AddNewDetector(hodoscope1);<br/>
+        fHodoscope1Logical-&gt;SetSensitiveDetector(hodoscope1);<br/>
         <br/>
-            G4VSensitiveDetector* hodoscope2 <br/>
-              = new HodoscopeSD(SDname="/hodoscope2");<br/>
-            SDman-&gt;AddNewDetector(hodoscope2);<br/>
-            fHodoscope2Logical-&gt;SetSensitiveDetector(hodoscope2);<br/>
-            <br/>
-            // magnetic field ----------------------------------------------------------<br/>
-            if (!fMagneticField)<br/>
-            {<br/>
-                fMagneticField = new MagneticField();<br/>
-                G4AutoDelete::Register(fMagneticField);<br/>
-            }<br/>
-            fFieldMgr = new G4FieldManager();<br/>
-            fFieldMgr-&gt;SetDetectorField(fMagneticField);<br/>
-            fFieldMgr-&gt;CreateChordFinder(fMagneticField);<br/>
-            G4bool forceToAllDaughters = true;<br/>
-            fMagneticLogical-&gt;SetFieldManager(fFieldMgr, forceToAllDaughters);<br/>
-        }<br/>
+        G4VSensitiveDetector* hodoscope2<br/>
+          = new HodoscopeSD(SDname="/hodoscope2");<br/>
+        SDman-&gt;AddNewDetector(hodoscope2);<br/>
+        fHodoscope2Logical-&gt;SetSensitiveDetector(hodoscope2);<br/>
     </div>
 </codeblock>
 

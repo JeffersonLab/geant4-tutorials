@@ -40,18 +40,16 @@ Start an interactive session for the geometry exercises:
 
 This requires an available viewer and display. Set G4VIS_DEFAULT_DRIVER to a
 supported driver if necessary; use batch macros when no display is available.
-Arm rotation and field changes work with sequential and multithreaded run
-managers. Make changes between runs, while no events are being processed.
+Make changes between runs, while no events are being processed.
 The arm-angle command notifies the run manager with GeometryHasBeenModified(),
-so the geometry is updated before the next run. The field command is propagated
-to the workers. The arm angle can also be set before initialization; the field
-command becomes available after initialization.
+so the geometry is updated before the next run. The arm angle can also be set
+before initialization; the field command becomes available after initialization.
 
 MACROS
 
   run1.mac      100 events with the default beam, angle, and field.
   smoke.mac     Two fixed protons, aligned arms, field off; no visualization.
-  geometry.mac  Three 100-event runs at 0, 30, and 60 degrees; supports multiple workers.
+  geometry.mac  Three 100-event runs at 0, 30, and 60 degrees.
   init_vis.mac  Initializes the kernel and executes vis.mac for interactive use.
   gui.mac       Adds particle, field, arm-angle, and viewer controls to the GUI.
 
