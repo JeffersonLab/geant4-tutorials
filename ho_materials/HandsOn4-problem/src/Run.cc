@@ -31,34 +31,43 @@
 #include "EmCalorimeterHit.hh"
 
 
+//=================================
+// Exercise 1 Step 2a:
+// Replace the existing constructor with the version that initializes the variabls
+
 Run::Run() :
     G4Run()
 { }
 
 
-//=================================
-// Exercise 1 Step 2:
-// Get the hits collection from the event
-// For the EM and HAD calorimeter sensitive detectors
-// Accumulate on them
-// Do not forget to forward the call to the base class RecordEvent
-// method
+
 
 void Run::RecordEvent(const G4Event* evt)
 {
+
+    //=================================
+    // Exercise 1 Step 2b:
+    // Get the hits collection from the event
+    // For the EM and HAD calorimeter sensitive detectors
+    // Accumulate on them
+    // Do not forget to forward the call to the base class RecordEvent
+    // method
 }
 
-//=================================
-// Exercise 1 Step 3:
-// Implement a Merge method.
-// The meaning of this will become clear
-// When Multi-threading is discussed.
-// This method of a MASTER instance is called
-// By all worker threads passing WORKER run as
-// parameter. Get the energy from WORKER run and
-// Accumulate in the MASTER
-// Do not forget to forward the call to the base class
-// method to accumulate the number of processed events!
+
 void Run::Merge(const G4Run* aRun)
 {
+
+    //=================================
+    // Exercise 1 Step 3:
+    // Implement a Merge method.
+    // The meaning of this will become clear
+    // When Multi-threading is discussed.
+    // This method of a MASTER instance is called
+    // By all worker threads passing WORKER run as
+    // parameter. Get the energy from WORKER run and
+    // Accumulate in the MASTER
+    // Do not forget to forward the call to the base class
+    // method to accumulate the number of processed events!
+
 }

@@ -20,23 +20,17 @@ Keep the existing registration of <code>G4StepLimiterPhysics</code> and the call
 <code>PHYSLIST</code> environment variable, falling back to <code>FTFP_BERT</code> when it is unset.
 For bash or zsh, a batch example from the build directory is:
 <codeblock>
-    $ PHYSLIST=FTFP_BERT ./G4tut smoke.mac
+    $ PHYSLIST=FTFP_BERT ./G4tut run1.mac
 </codeblock>
 For csh or tcsh, set <code>PHYSLIST</code> with <code>setenv</code> before launching the program.
 Select the physics list before starting the application; rebuild after changing C++ initialization code.
 
 <h3>Exercise 4.b</h3>
-In the same initialization block, replace the reference list's ion-physics constructor with
-<code>G4IonQMDPhysics</code>:
+Use high precision data cross sections to increase the accurancy of neutron physics below 20 MeV
+
+<br/>
+
+<h4>Solution</h4>
 <codeblock>
-    <div class="filename">File: tutorial.cc</div>
-    // Exercise 4.a and 4.b<br/>
-    <div class="tbmodified">
-        physicsList-&gt;ReplacePhysics(new G4IonQMDPhysics());<br/>
-    </div>
+    $ PHYSLIST=FTFP_BERT_HP ./G4tut run1.mac
 </codeblock>
-Place this after registering the step limiter and before passing the list to the run manager.
-Use <code>ReplacePhysics</code> so the ion constructor replaces the existing one instead of duplicating it.
-The problem starts with <code>FTFP_BERT</code> and step limiting; the solution includes both changes from
-Exercise 4. This is an ion-interaction model choice, so electron/proton comparison results alone do not
-validate its ion physics. This tutorial does not simulate optical scintillation or photodetector readout.

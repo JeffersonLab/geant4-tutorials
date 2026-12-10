@@ -14,8 +14,6 @@ In this fourth hands-on you will learn:
 	<li>How to modify physics list using constructors.</li>
 </ul>
 
-<br/>
-<hr/><br/>
 
 <div class="success">
 	<strong>Material:</strong> <br/><br/>
@@ -26,8 +24,6 @@ In this fourth hands-on you will learn:
 	Copy the tarball to <code>$G4TUTORIAL</code>.<br/><br/>
 </div>
 
-<br/>
-<hr/><br/>
 
 <div class="info">
 	Set <code>G4TUTORIAL</code> as described in
@@ -50,7 +46,6 @@ Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 	$ make -j 4<br/>
 	$ ./G4tut
 </codeblock>
-<br/>
 
 
 <div class="info">
@@ -72,7 +67,6 @@ An interactive session requires an available viewer and a working display; the b
 	concepts from this tutorial in <code>$G4TUTORIAL/install/share/Geant4/examples/basic/B5</code>.
 </div>
 
-<br/>
 
 The geometry is the same as the completion of the previous hands on.<br/>
 We will not modify the geometry anymore, but several sensitive
@@ -85,15 +79,3 @@ is important that you understand how the calorimeter hits work.
 In exercise number 2 you will calculate a very simple physics quantity (an
 electromagnetic-section signal fraction) from the energy released in calorimeters.<br/><br/>
 
-<div class="info">
-    <code>G4AnalysisManager</code> provides histograms and ntuples. ROOT, CSV, and XML writing use Geant4's
-    bundled analysis tools; ROOT is not required to generate ROOT files. Plotting requires a reader such as
-    <a href="https://root.cern">ROOT</a> or
-    <a href="https://matplotlib.org">Matplotlib</a> for the CSV helper supplied with this tutorial.
-    MATLAB and <a href="https://www.gnu.org/software/octave/">GNU Octave</a> can also read the CSV histograms.
-    HDF5 output additionally requires Geant4 to have been built with <code>GEANT4_USE_HDF5=ON</code>
-    and the HDF5 dependency. See the
-    <a
-    href="https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Analysis/managers.html">
-    analysis guide</a>.
-</div>

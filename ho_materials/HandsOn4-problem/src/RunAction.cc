@@ -80,21 +80,23 @@ void RunAction::BeginOfRunAction(const G4Run* /*run*/)
   // Exercise 3 Step 2:
   // Open output file at each new run
 
-    // Open an output file
+  // Open an output file
   // The default file name is set in RunAction::RunAction(),
   // it can be overwritten in a macro
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-//=================================
-// Exercise 2:
-// Collect the energy accumulated in the local Run
-// And dump on screen the physics quantities
-// for this particular run.
+
 void RunAction::EndOfRunAction(const G4Run* run)
 {
-    
+    //=================================
+    // Exercise 2:
+    // Collect the energy accumulated in the local Run
+    // And dump on screen the physics quantities
+    // for this particular run.
+
+
   //=================================
   // Exercise 3 Step 3:
   // Write and close output file

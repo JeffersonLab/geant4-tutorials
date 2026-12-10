@@ -2,7 +2,20 @@
 
 <div class="lecture">
         <strong>Related lectures:</strong> Kernel 2, Analysis
-</div><br/>
+</div>
+
+<div class="info">
+    <b>Reminder: </b><code>G4AnalysisManager</code> provides histograms and ntuples. ROOT, CSV, and XML writing use Geant4's
+    bundled analysis tools; ROOT is not required to generate ROOT files. Plotting requires a reader such as
+    <a href="https://root.cern">ROOT</a> or
+    <a href="https://matplotlib.org">Matplotlib</a> for the CSV helper supplied with this tutorial.
+    MATLAB and <a href="https://www.gnu.org/software/octave/">GNU Octave</a> can also read the CSV histograms.
+    HDF5 output additionally requires Geant4 to have been built with <code>GEANT4_USE_HDF5=ON</code>
+    and the HDF5 dependency. See the
+    <a
+    href="https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Analysis/managers.html">
+    analysis guide</a>.
+</div>
 
 
 In these exercises we will use <code>G4AnalysisManager</code> to
@@ -14,69 +27,6 @@ store in ntuples and histograms the content of hits collections.
 The goal of the g4analysis module is to provide
 light-weight support for simple storage of data.
 
-<br/><br/>
-
-The solution defaults to ROOT output. Complete the exercises and run <code>run1.mac</code> or
-<code>smoke.mac</code> to produce data before using the plotting helpers. The helpers are included in both
-archives and copied to the build directory.
-
-<h4>1. Using ROOT</h4>
-The supplied <a href="plot.C">plot.C</a> displays the two hit-count histograms and two position histograms:
-<codeblock>
-    $ root -l 'plot.C("Tutorial.root")'
-</codeblock>
-Enter <code>.q</code> in ROOT to exit. To save an image without opening a window:
-<codeblock>
-    $ root -l -b -q 'plot.C("Tutorial.root", "histograms.png")'
-</codeblock>
-<img src="root-img.png" width=###IMAGES_WIDTH/><br/>
-
-<h4>2. XML output</h4>
-Geant4 also supports AIDA XML output for readers that understand that format. The historical example below
-illustrates the same histograms in an XML analysis tool; such a tool is optional.
-<img src="aida-img.png" width=###IMAGES_WIDTH/><br/>
-
-<h4>3. Using MATLAB or GNU Octave</h4>
-For CSV output, use the supplied <a href="plot_histogram.m">plot_histogram.m</a> function in the build
-    directory:
-<codeblock>
-    plot_histogram("Tutorial_h1_Chamber1.csv")
-</codeblock>
-The function reads the bin metadata and excludes underflow/overflow bins. It does not depend on fixed header
-row counts. The bin centers for this histogram are 0.5, 1.5, ..., 49.5.
-<img src="octave.png" width=###IMAGES_WIDTH/><br/>
-
-<h4>4. Using Python 3 and Matplotlib</h4>
-Use the supplied <a href="plot_histofiles.py">plot_histofiles.py</a> with a Python environment containing
-Matplotlib. From a build directory containing CSV output:
-<codeblock>
-    $ python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv<br/>
-    $ python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv --output histograms.png
-</codeblock>
-The second command saves a figure without a display. The reader supports fixed-bin H1/H2 files and omits
-underflow/overflow bins. The example images are illustrative; statistics and plotting styles can differ.
-<img src="matplotlib.png" width=###IMAGES_WIDTH/><br/>
-
-<div class="info">
-    <strong>Output files and merging:</strong>
-    <ul>
-        <li>ROOT: histograms and ntuples are merged into <code>Tutorial.root</code> by default.</li>
-        <li>CSV: merged histograms are separate <code>Tutorial_h1_*.csv</code> and
-            <code>Tutorial_h2_*.csv</code> files. Worker ntuples are
-            <code>Tutorial_nt_Tutorial_t*.csv</code>.</li>
-        <li>XML: histograms are in <code>Tutorial.xml</code>; worker ntuples are
-            <code>Tutorial_nt_Tutorial_t*.xml</code>.</li>
-    </ul>
-    Ntuple merging is supported for ROOT, but not CSV, XML, or HDF5. A run without workers has no worker suffix.
-    Ntuple row order is not guaranteed; use <code>EventID</code> to identify events within a run.
-</div>
-
-To merge CSV worker ntuples from a single run, the supplied
-<a href="merge_ntuples.py">merge_ntuples.py</a> checks the schemas, retains one metadata header, and orders rows
-by event ID:
-<codeblock>
-    $ python3 merge_ntuples.py Tutorial_nt_Tutorial_t*.csv --output Tutorial_merged.csv
-</codeblock>
 
 <h3>Exercise 3 Step 1</h3>
 
@@ -149,8 +99,7 @@ Insert this booking code in the <code>RunAction</code> constructor:
     rebooking, with matching IDs in the filling code.
 </div>
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
+
 <br/>
 
 <h3>Exercise 3 Step 2</h3>
@@ -196,8 +145,6 @@ fresh application to use another format.
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 3 Step 3</h3>
@@ -224,8 +171,6 @@ The summary avoids dividing by zero when a run has no events or no positive-sign
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 3 Step 4</h3>
@@ -320,8 +265,6 @@ collection checks and before the diagnostics. The required analysis-manager head
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 3 Step 5</h3>
@@ -337,10 +280,26 @@ in the Geant4 session. For example, to generate CSV files for the plotting helpe
     /analysis/setFileName Tutorial<br/>
     /control/execute run1.mac
 </div>
-Use <code>root</code> or <code>xml</code> instead of <code>csv</code> for the other built-in formats.
-HDF5 requires a Geant4 build with HDF5 support. Writing ROOT files does not require ROOT to be installed;
-reading them with <code>plot.C</code> does.
 
+
+<h3>Exercise 3 Step 6</h3>
+
+Change the default output format.
+
+<h4>Solution</h4>
+
+Change <code>SetDefaultFileType</code> in the RunAction constructor <code>RunAction::RunAction()</code>
+<codeblock>
+	analysisManager->SetDefaultFileType("root");
+</codeblock>
+
+
+Use <code>root</code> or <code>xml</code> instead of <code>csv</code> for the other built-in formats.<br/>
+HDF5 requires a Geant4 build with HDF5 support. <br/>
+Writing ROOT files does not require ROOT to be installed; reading them with <code>plot.C</code> does.
+
+
+<br/><br/>
 The default format can also be selected in the booking code with
 <code>analysisManager-&gt;SetDefaultFileType("root");</code>. An explicit filename extension overrides that
 choice. Use the same format for all ntuples in a process.
@@ -355,3 +314,71 @@ and <code>tutorial_pion</code>:
 Each run gets a new <code>Run</code> object, and <code>CloseFile()</code> resets the analysis data.
 Reusing an existing basename overwrites that run's files. Momentum, rather than <code>/gun/energy</code>,
 controls this application's beam energy; the comparison uses equal momentum, not equal kinetic energy.
+
+
+
+<br/><br/>
+
+<h2>Plotting the data</h2>
+
+The solution defaults to ROOT output. Complete the exercises and run <code>run1.mac</code> or
+<code>smoke.mac</code> to produce data before using the plotting helpers. The helpers are included in both
+archives and copied to the build directory.
+
+<h4>1. Using ROOT</h4>
+The supplied <a href="plot.C">plot.C</a> displays the two hit-count histograms and two position histograms:
+<codeblock>
+    $ root -l 'plot.C("Tutorial.root")'
+</codeblock>
+Enter <code>.q</code> in ROOT to exit. To save an image without opening a window:
+<codeblock>
+    $ root -l -b -q 'plot.C("Tutorial.root", "histograms.png")'
+</codeblock>
+<img src="root-img.png" width=###IMAGES_WIDTH/><br/>
+
+<h4>2. XML output</h4>
+Geant4 also supports AIDA XML output for readers that understand that format. The historical example below
+illustrates the same histograms in an XML analysis tool; such a tool is optional.
+<img src="aida-img.png" width=###IMAGES_WIDTH/><br/>
+
+<h4>3. Using MATLAB or GNU Octave</h4>
+For CSV output, use the supplied <a href="plot_histogram.m">plot_histogram.m</a> function in the build
+    directory:
+<codeblock>
+    plot_histogram("Tutorial_h1_Chamber1.csv")
+</codeblock>
+The function reads the bin metadata and excludes underflow/overflow bins. It does not depend on fixed header
+row counts. The bin centers for this histogram are 0.5, 1.5, ..., 49.5.
+<img src="octave.png" width=###IMAGES_WIDTH/><br/>
+
+<h4>4. Using Python 3 and Matplotlib</h4>
+Use the supplied <a href="plot_histofiles.py">plot_histofiles.py</a> with a Python environment containing
+Matplotlib. From a build directory containing CSV output:
+<codeblock>
+    $ python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv<br/>
+    $ python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv --output histograms.png
+</codeblock>
+The second command saves a figure without a display. The reader supports fixed-bin H1/H2 files and omits
+underflow/overflow bins. The example images are illustrative; statistics and plotting styles can differ.
+<img src="matplotlib.png" width=###IMAGES_WIDTH/><br/>
+
+<div class="info">
+    <strong>Output files and merging:</strong>
+    <ul>
+        <li>ROOT: histograms and ntuples are merged into <code>Tutorial.root</code> by default.</li>
+        <li>CSV: merged histograms are separate <code>Tutorial_h1_*.csv</code> and
+            <code>Tutorial_h2_*.csv</code> files. Worker ntuples are
+            <code>Tutorial_nt_Tutorial_t*.csv</code>.</li>
+        <li>XML: histograms are in <code>Tutorial.xml</code>; worker ntuples are
+            <code>Tutorial_nt_Tutorial_t*.xml</code>.</li>
+    </ul>
+    Ntuple merging is supported for ROOT, but not CSV, XML, or HDF5. A run without workers has no worker suffix.
+    Ntuple row order is not guaranteed; use <code>EventID</code> to identify events within a run.
+</div>
+
+To merge CSV worker ntuples from a single run, the supplied
+<a href="merge_ntuples.py">merge_ntuples.py</a> checks the schemas, retains one metadata header, and orders rows
+by event ID:
+<codeblock>
+    $ python3 merge_ntuples.py Tutorial_nt_Tutorial_t*.csv --output Tutorial_merged.csv
+</codeblock>

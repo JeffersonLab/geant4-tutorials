@@ -33,23 +33,26 @@
 
 class G4Event;
 
-//=================================
-// Exercise 1 Step 1:
-// Create a user-defined Run class
-// This class accumulates the energy
-// in Hadronic and Em calorimeters for the
-// entire run. Energy is taken from hits.
-// Add energy totals, a sum of event-wise signal fractions, and a positive-signal count.
-// As an optimization, instead of using the hits collection
-// names to search them, let's use their ID. Add two integers
-// that holds IDs.
+
 
 class Run : public G4Run {
 public:
     Run();
-  virtual ~Run() {};
+    virtual ~Run() {};
 
-  virtual void RecordEvent(const G4Event*);
-  virtual void Merge(const G4Run*);
+    virtual void RecordEvent(const G4Event*);
+    virtual void Merge(const G4Run*);
+
+    //=================================
+    // Exercise 1 Step 1:
+    // Create a user-defined Run class
+    // This class accumulates the energy
+    // in Hadronic and Em calorimeters for the
+    // entire run. Energy is taken from hits.
+    // Add energy totals, a sum of event-wise signal fractions, and a positive-signal count.
+    // As an optimization, instead of using the hits collection
+    // names to search them, let's use their ID. Add two integers
+    // that holds IDs.
+
 };
 #endif

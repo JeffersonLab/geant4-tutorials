@@ -20,21 +20,19 @@ over the entire run. We will also show how to <i>merge</i>
 
 The goal of these two exercises is to calculate the average energy
 released in the electromagnetic and hadronic calorimeter and the
-average electromagnetic-section signal fraction.
+average shower shape.
 <br/><br/>
 
 <div class="info">
 	A shower shape is a quantity that
 	describes the characteristic spatial dimensions of
-    particle showers in calorimeters. Here we use a simple proxy: the event-wise ratio
-    <code>E_em/(E_em+E_had)</code>, where the energies are the recorded calorimeter signals.
-    The hadronic signal includes only scintillator deposits, excluding energy deposited in the lead absorber.
-    This ratio is not a calibrated total-energy measurement or the intrinsic electromagnetic shower fraction.
-    We average the ratio over events with positive recorded energy and report their count separately.
-    Mean energies are averaged over all simulated events, including zero-signal events.
+    particle showers in calorimeters. <br/>
+    In this example we will use the ration of energy released
+    in the electromagnetic calorimeter <code>CR</code> as a proxy of the shower shape.
+    An electron or gamma has <code>CR</code>  very close to 1; a hadron will have a smaller value.</br>
+    <code>CR=E_em/(E_em+E_had)</code><br/>
+    where the energies are the recorded calorimeter signals.</br>
 </div>
-
-<br/>
 
 <ul>
 	<li>
@@ -54,12 +52,9 @@ average electromagnetic-section signal fraction.
 
 <br/>
 
-During the simulation of a run an instance of a <code>G4Run</code> exists
-and is managed by Geant4 kernel. User should extend this class to
-accumulate user data.
+In order to accumulate user data, the class <code>G4Run</code> is derived into a user class
+<code>Run</code> (this can be any name).
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 1 Step 1</h3>
@@ -81,12 +76,14 @@ to be stored: double-valued sums and an integer count of positive-signal events:
 
 Since you will need to access hits
 collections from calorimeters, add two integer data members to keep
-track of the hits collection ids.<br/><br/>
+track of the hits collection ids.
 
 <div class="warning">
 	<strong>Question:</strong> what are the data members of the base class
 	<code>G4Run</code>?
 </div>
+
+<br/>
 
 <h4>Solution</h4>
 Add these getters and data members inside the existing <code>Run</code> class:
@@ -108,8 +105,6 @@ Add these getters and data members inside the existing <code>Run</code> class:
     </div>
 </codeblock>
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 1 Step 2</h3>
@@ -136,11 +131,13 @@ initialize the class data members to an initial value (0 for energy, the fractio
 	and you can skip the heavy search by string.
 </div>
 
+<br/>
+
 <h4>Solution</h4>
 Replace the existing constructor with this initialized version:
 <codeblock>
     <div class="filename">File: Run.cc</div>
-    // Exercise 1 Step 2:<br/>
+    // Exercise 1 Step 2a:<br/>
     <div class="tbmodified">
         Run::Run() :<br/>
             G4Run(),<br/>
@@ -158,7 +155,7 @@ Insert the following into the existing <code>RecordEvent</code> method. Each col
 before <code>GetHC()</code>, which does not check its index. The base-class call counts every simulated event.
 <codeblock>
     <div class="filename">File: Run.cc</div>
-    // Exercise 1 Step 2:<br/>
+    // Exercise 1 Step 2b:<br/>
     <div class="tbmodified">
         G4Run::RecordEvent(evt);<br/>
         <br/>
@@ -218,8 +215,6 @@ before <code>GetHC()</code>, which does not check its index. The base-class call
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 1 Step 3</h3>
@@ -275,8 +270,6 @@ Insert this code in <code>Merge</code>, including the signal-event count and bas
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
 <br/>
 
 <h3>Exercise 1 Step 4</h3>
@@ -304,8 +297,7 @@ Replace the existing <code>return new G4Run;</code> in <code>GenerateRun</code>:
 </codeblock>
 
 
-<br/><br/>
-<hr style="border-style: dotted; border-width: 1px;"/>
+
 <br/>
 
 <h3>Exercise 2</h3>
@@ -326,7 +318,6 @@ the <code>RunAction</code> class (<code>RunAction.cc</code> file). <br/>
 Retrieve from the run object the information you need and calculate the average
 recorded energy in calorimeters and the signal fraction.<br/>
 
-<br/><br/>
 
 <div class="info">
 	<strong>Hint 1:</strong> Note that Geant4 will pass you an object of type
@@ -387,4 +378,14 @@ remain outside this condition so every required thread writes its analysis data.
     </div>
 </codeblock>
 
+At this point when you run the simulation you should see a log output similar to this:
+
+<codeblock>
+    Run[5] With: 1 Events <br/>
+     &lt;E_em&gt;=323.564 MeV<br/>
+     &lt;E_had&gt;=0 eV<br/>
+     &lt;E&gt;=323.564 MeV<br/>
+     Events with positive recorded energy: 1<br/>
+     EM signal fraction=1<br/>
+</codeblock>
 
