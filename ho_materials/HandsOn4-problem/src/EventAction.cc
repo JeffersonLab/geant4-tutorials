@@ -41,6 +41,7 @@
 #include "G4VHitsCollection.hh"
 #include "G4SDManager.hh"
 #include "G4SystemOfUnits.hh"
+#include "G4AnalysisManager.hh"
 #include "G4ios.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -67,15 +68,15 @@ EventAction::~EventAction()
 
 void EventAction::BeginOfEventAction(const G4Event*)
 {
-    if (fHHC1ID==-1) {
-      G4SDManager* sdManager = G4SDManager::GetSDMpointer();
-      fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
-      fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
-      fDHC1ID = sdManager->GetCollectionID("chamber1/driftChamberColl");
-      fDHC2ID = sdManager->GetCollectionID("chamber2/driftChamberColl");
-      fECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
-      fHCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
-    }
+    auto* sdManager = G4SDManager::GetSDMpointer();
+    // Cache each ID independently; retry collections that are not yet registered.
+    if (fHHC1ID < 0) fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
+    if (fHHC2ID < 0) fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
+    if (fDHC1ID < 0) fDHC1ID = sdManager->GetCollectionID("chamber1/driftChamberColl");
+    if (fDHC2ID < 0) fDHC2ID = sdManager->GetCollectionID("chamber2/driftChamberColl");
+    if (fECHCID < 0) fECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
+    if (fHCHCID < 0) fHCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
+
 }     
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -92,6 +93,17 @@ void EventAction::EndOfEventAction(const G4Event* event)
         return;
     }   
 
+
+    // GetHC() does not check bounds: validate all IDs before accessing collections.
+    for (G4int id : {fHHC1ID, fHHC2ID, fDHC1ID, fDHC2ID, fECHCID, fHCHCID})
+    {
+        if (id < 0 || static_cast<std::size_t>(id) >= hce->GetCapacity())
+        {
+            G4Exception("EventAction::EndOfEventAction()", "Code002", JustWarning,
+                        "A detector collection ID is unavailable or out of range.");
+            return;
+        }
+    }
 
     // Get hits collections 
     HodoscopeHitsCollection* hHC1 

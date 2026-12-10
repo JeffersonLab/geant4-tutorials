@@ -68,15 +68,15 @@ EventAction::~EventAction()
 
 void EventAction::BeginOfEventAction(const G4Event*)
 {
-    if (fHHC1ID==-1) {
-      G4SDManager* sdManager = G4SDManager::GetSDMpointer();
-      fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
-      fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
-      fDHC1ID = sdManager->GetCollectionID("chamber1/driftChamberColl");
-      fDHC2ID = sdManager->GetCollectionID("chamber2/driftChamberColl");
-      fECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
-      fHCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
-    }
+    auto* sdManager = G4SDManager::GetSDMpointer();
+    // Cache each ID independently; retry collections that are not yet registered.
+    if (fHHC1ID < 0) fHHC1ID = sdManager->GetCollectionID("hodoscope1/hodoscopeColl");
+    if (fHHC2ID < 0) fHHC2ID = sdManager->GetCollectionID("hodoscope2/hodoscopeColl");
+    if (fDHC1ID < 0) fDHC1ID = sdManager->GetCollectionID("chamber1/driftChamberColl");
+    if (fDHC2ID < 0) fDHC2ID = sdManager->GetCollectionID("chamber2/driftChamberColl");
+    if (fECHCID < 0) fECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
+    if (fHCHCID < 0) fHCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
+
 }     
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -93,6 +93,17 @@ void EventAction::EndOfEventAction(const G4Event* event)
         return;
     }   
 
+
+    // GetHC() does not check bounds: validate all IDs before accessing collections.
+    for (G4int id : {fHHC1ID, fHHC2ID, fDHC1ID, fDHC2ID, fECHCID, fHCHCID})
+    {
+        if (id < 0 || static_cast<std::size_t>(id) >= hce->GetCapacity())
+        {
+            G4Exception("EventAction::EndOfEventAction()", "Code002", JustWarning,
+                        "A detector collection ID is unavailable or out of range.");
+            return;
+        }
+    }
 
     // Get hits collections 
     HodoscopeHitsCollection* hHC1 
@@ -165,7 +176,7 @@ void EventAction::EndOfEventAction(const G4Event* event)
     // ECEnergy
     G4int totalEmHit = 0;
     G4double totalEmE = 0.;
-    for (G4int i=0;i<80;i++)
+    for (std::size_t i=0;i<ecHC->entries();i++)
     {
         EmCalorimeterHit* hit = (*ecHC)[i];
         G4double eDep = hit->GetEdep();
@@ -175,12 +186,12 @@ void EventAction::EndOfEventAction(const G4Event* event)
             totalEmE += eDep;
         }
     }
-    analysisManager->FillNtupleDColumn(2, totalEmE);
+    analysisManager->FillNtupleDColumn(2, totalEmE/MeV);
 
     // HCEnergy
     G4int totalHadHit = 0;
     G4double totalHadE = 0.;
-    for (G4int i=0;i<20;i++)
+    for (std::size_t i=0;i<hcHC->entries();i++)
     {
         HadCalorimeterHit* hit = (*hcHC)[i];
         G4double eDep = hit->GetEdep();
@@ -190,20 +201,25 @@ void EventAction::EndOfEventAction(const G4Event* event)
             totalHadE += eDep;
         }
     }
-    analysisManager->FillNtupleDColumn(3, totalHadE);
+    analysisManager->FillNtupleDColumn(3, totalHadE/MeV);
 
-    // Time 1
-    for (size_t i=0;i<hHC1->entries();i++)
+    // Assign both time columns every event; -1 ns denotes no hodoscope hit.
+    G4double time1 = -1.;
+    G4double time2 = -1.;
+    for (std::size_t i=0; i<hHC1->entries(); ++i)
     {
-      analysisManager->FillNtupleDColumn(4,(*hHC1)[i]->GetTime());
+        const G4double time = (*hHC1)[i]->GetTime()/ns;
+        if (time1 < 0. || time < time1) time1 = time;
     }
-      
-    // Time 2
-    for (size_t i=0;i<hHC2->entries();i++)
+    for (std::size_t i=0; i<hHC2->entries(); ++i)
     {
-      analysisManager->FillNtupleDColumn(5,(*hHC2)[i]->GetTime());
+        const G4double time = (*hHC2)[i]->GetTime()/ns;
+        if (time2 < 0. || time < time2) time2 = time;
     }
-      
+    analysisManager->FillNtupleDColumn(4, time1);
+    analysisManager->FillNtupleDColumn(5, time2);
+    analysisManager->FillNtupleIColumn(6, event->GetEventID());
+
     analysisManager->AddNtupleRow();  
     
     //

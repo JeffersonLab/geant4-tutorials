@@ -1,36 +1,20 @@
-# Macro file for example tutorial
-# 
-# This macro file works only after completing all exercises of hands On 4
-#
-# To be run preferably in batch, without graphics:
-# % exampletutorial run2.mac
-#
-#  turn off randomization 
-#
-/tutorial/generator/randomizePrimary FALSE
-/tutorial/generator/sigmaMomentum 0. 
-/tutorial/generator/sigmaAngle 0.
+# Complete the analysis exercises before using this comparison macro.
+# ./G4tut run2.mac: three comparable 1 GeV/c beams, with a separate file per run.
 /run/verbose 1
+/tutorial/detector/armAngle 0 deg
+/run/initialize
 /run/printProgress 0
-#
-/tutorial/detector/armAngle 30. deg
+/tutorial/field/value 0 tesla
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle e-
+/analysis/setFileName tutorial_electron
+/run/beamOn 100
 /gun/particle proton
-/tutorial/generator/momentum 100. GeV
-/tutorial/field/value 100. tesla
 /analysis/setFileName tutorial_proton
-/run/beamOn 30
-#
-/tutorial/detector/armAngle 60. deg
+/run/beamOn 100
 /gun/particle pi+
-/tutorial/generator/momentum 100. GeV
-/tutorial/field/value 200. tesla
-/analysis/setFileName tutorial_pi+
-/run/beamOn 30
-#
-/gun/particle e+
-/tutorial/detector/armAngle 30. deg
-/tutorial/generator/momentum 100. GeV
-/tutorial/field/value 100. tesla
-/analysis/setFileName tutorial_e+
-/run/beamOn 30
-
+/analysis/setFileName tutorial_pion
+/run/beamOn 100

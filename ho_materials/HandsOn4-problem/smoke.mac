@@ -1,0 +1,12 @@
+# Two fixed electrons through aligned arms with the field off.
+/run/verbose 1
+/tutorial/detector/armAngle 0 deg
+/run/initialize
+/run/printProgress 0
+/tutorial/field/value 0 tesla
+/tutorial/generator/randomizePrimary false
+/tutorial/generator/momentum 1 GeV
+/tutorial/generator/sigmaMomentum 0 MeV
+/tutorial/generator/sigmaAngle 0 deg
+/gun/particle e-
+/run/beamOn 2

@@ -39,7 +39,7 @@ class G4Event;
 // This class accumulates the energy
 // in Hadronic and Em calorimeters for the
 // entire run. Energy is taken from hits.
-// Add two datamembers that will hold the accumulated energy
+// Add energy totals, a sum of event-wise signal fractions, and a positive-signal count.
 // As an optimization, instead of using the hits collection
 // names to search them, let's use their ID. Add two integers
 // that holds IDs.
@@ -54,10 +54,12 @@ public:
     G4double GetEmEnergy() const { return em_ene; }
     G4double GetHadEnergy() const { return had_ene; }
     G4double GetShowerShape() const { return shower_shape; }
+    G4int GetSignalEvents() const { return signal_events; }
 private:
     G4double em_ene;
     G4double had_ene;
     G4double shower_shape;
+    G4int signal_events;
     G4int ECHCID;
     G4int HCHCID;
 };

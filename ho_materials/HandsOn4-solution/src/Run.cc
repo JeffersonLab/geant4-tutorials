@@ -36,6 +36,7 @@ Run::Run() :
     em_ene(0),
     had_ene(0),
     shower_shape(0),
+    signal_events(0),
     ECHCID(-1),
     HCHCID(-1)
 { }
@@ -54,11 +55,9 @@ void Run::RecordEvent(const G4Event* evt)
     //Forward call to base class
     G4Run::RecordEvent(evt);
 
-    if ( ECHCID == -1 || HCHCID == -1) {
-        G4SDManager* sdManager = G4SDManager::GetSDMpointer();
-        ECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
-        HCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
-    }
+    auto* sdManager = G4SDManager::GetSDMpointer();
+    if (ECHCID < 0) ECHCID = sdManager->GetCollectionID("EMcalorimeter/EMcalorimeterColl");
+    if (HCHCID < 0) HCHCID = sdManager->GetCollectionID("HadCalorimeter/HadCalorimeterColl");
     G4HCofThisEvent* hce = evt->GetHCofThisEvent();
     if (!hce) {
         G4ExceptionDescription msg;
@@ -67,6 +66,14 @@ void Run::RecordEvent(const G4Event* evt)
                     "Code001", JustWarning, msg);
         return;
   
+    }
+    if (ECHCID < 0 || HCHCID < 0 ||
+        static_cast<std::size_t>(ECHCID) >= hce->GetCapacity() ||
+        static_cast<std::size_t>(HCHCID) >= hce->GetCapacity())
+    {
+        G4Exception("Run::RecordEvent()", "Code002", JustWarning,
+                    "A calorimeter collection ID is unavailable or out of range.");
+        return;
     }
     const EmCalorimeterHitsCollection* emHC =
         static_cast<const EmCalorimeterHitsCollection*>(hce->GetHC(ECHCID));
@@ -95,8 +102,11 @@ void Run::RecordEvent(const G4Event* evt)
     }
     had_ene += had;
     em_ene += em;
-    if ( had+em > 0 )
-        shower_shape += ( em/(had+em) );
+    if (had+em > 0)
+    {
+        shower_shape += em/(had+em);
+        ++signal_events;
+    }
 }
 
 //=================================
@@ -116,6 +126,7 @@ void Run::Merge(const G4Run* aRun)
     em_ene += localRun->GetEmEnergy();
     had_ene += localRun->GetHadEnergy();
     shower_shape += localRun->GetShowerShape();
+    signal_events += localRun->GetSignalEvents();
     //Forward call to base-class
     G4Run::Merge(localRun);
 }

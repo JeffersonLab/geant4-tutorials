@@ -1,0 +1,2 @@
+*.[pP][dD][fF] filter=lfs diff=lfs merge=lfs -text
+*.[kK][eE][yY] filter=lfs diff=lfs merge=lfs -text

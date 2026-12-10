@@ -34,6 +34,7 @@
 #include "G4UnitsTable.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4AnalysisManager.hh"
+#include "G4Threading.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -52,14 +53,15 @@ RunAction::RunAction()
   // 1D -> Drift Chamber 1 containing number of hits (50 bins from 0 to 50)
   // 1D -> Drift Chamber 2 containing number of hits (50 bins from 0 to 50)
   // 2D -> Drift Chamber 1 X vs Y binning: 50[-1000,1000] x 50[-300,300]
-  // 2D -> Drift Chamber 2 X vs Y binning: 50[-1000,1000] x 50[-300,300]
+  // 2D -> Drift Chamber 2 X vs Y binning: 50[-1500,1500] x 50[-300,300]
   // Ntuple:
   // Integer Column: Number Hits Drift Chamber 1
   // Integer Column: Number Hits Drift Chamber 2
   // Double Column : Energy in EM Calo
   // Double Column : Energy in HAD Calo
-  // Double Column : Time on hodoscope 1
-  // Double Column : Time on hodoscope 2
+  // Double Column : Earliest time on hodoscope 1, ns (-1 if absent)
+  // Double Column : Earliest time on hodoscope 2, ns (-1 if absent)
+  // Integer Column: Event ID within the run
     
 }
 

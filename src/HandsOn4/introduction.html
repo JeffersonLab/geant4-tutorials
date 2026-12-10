@@ -23,7 +23,7 @@ In this fourth hands-on you will learn:
 	can be downloaded <a href="../HandsOn4-problem.tar.gz">here</a>.<br/>
 	For your reference, the complete solution
 	is also available <a href="../HandsOn4-solution.tar.gz">here</a>.<br/>
-	Copy the tarball to your local area.<br/><br/>
+	Copy the tarball to <code>$G4TUTORIAL</code>.<br/><br/>
 </div>
 
 <br/>
@@ -53,9 +53,17 @@ Un-tar the code, configure it with <code>cmake</code>, build it, and run it:
 <br/>
 
 
-<div class="warning">
-	<strong>Note:</strong> Ignore compiler warning messages. They will disappear once you complete the exercise.
+<div class="info">
+    The initial problem builds and runs, but it does not produce analysis files until you implement Exercise 3.
+    Read and resolve compiler warnings rather than ignoring them.
 </div>
+
+For a batch run from the build directory, use:
+<codeblock>
+    $ ./G4tut run1.mac
+</codeblock>
+This simulates 1000 events. For a two-event check, use <code>smoke.mac</code> instead.
+An interactive session requires an available viewer and a working display; the batch macros work without one.
 
 <br/>
 
@@ -70,49 +78,22 @@ The geometry is the same as the completion of the previous hands on.<br/>
 We will not modify the geometry anymore, but several sensitive
 detectors and hits classes have been added to the setup. <br/><br/>
 
-Take a moment to look at the classes whose filenames ends with strings
+Take a moment to look at the classes whose filenames end with the strings
 <code>SD</code> and <code>Hit</code>. In particular it
 is important that you understand how the calorimeter hits work.
 
-In exercise number 2 you will calculate a very simple physics quantity (a
-partial shower shape) from the energy released in calorimeters.<br/><br/>
+In exercise number 2 you will calculate a very simple physics quantity (an
+electromagnetic-section signal fraction) from the energy released in calorimeters.<br/><br/>
 
 <div class="info">
-	Geant4 does not provide/recommend specific utilities for the analysis operations
-	because these are strongly detector-specific. <br/>
-	However we do provide a light-weight histogramming and ntuple facility.<br/>
-	These are compatible
-	with AIDA and ROOT output format and they do not require any library
-	installed on the system. They can also dump output in tabular form
-	in text files (CSV) to import data in (virtually) any analysis system
-	(pylab, R, Octave, Excel, Matlab,Mathematica, ...). <br/>
-	If you do not have an
-	AIDA-compliant tool nor ROOT installed, will not be
-	able to display histograms, but you will still be able to read data
-	written in CSV format.
-	<br/><br/>
-	For your interest here are some links:<br/>
-	<ul>
-		<li><a href="http://continuum.io/downloads">Anaconda Distribution:
-			Scientific Python Stack</a>
-		<li><a href="https://www.gnu.org/software/octave/">GNU Octave</a>
-			(open-source MATLAB-inspired)
-		</li>
-		<li><a href="http://www.r-project.org">R</a> (statistical analysis,
-			de-facto standard among statisticians)
-		</li>
-		<li><a href="http://root.cern.ch">ROOT</a> (HEP oriented)</li>
-		<li><a href="http://jas.freehep.org/jas3/">Java Analysis Studio 3</a>
-			(AIDA compliant tool with additional support for ROOT files, HEP oriented)
-		</li>
-		<li><a href="http://piti118.github.io/babar_python_tutorial/">Better
-			Analysis Workflow with [I]Python</a> (HEP oriented, python based, includes
-			reading from ROOT files TTrees, can be added on top of other scientific python stacks).
-		</li>
-		<li><a href="http://pandas.pydata.org/">Pandas</a> (Python Data Analysis Library)</li>
-	</ul>
+    <code>G4AnalysisManager</code> provides histograms and ntuples. ROOT, CSV, and XML writing use Geant4's
+    bundled analysis tools; ROOT is not required to generate ROOT files. Plotting requires a reader such as
+    <a href="https://root.cern">ROOT</a> or
+    <a href="https://matplotlib.org">Matplotlib</a> for the CSV helper supplied with this tutorial.
+    MATLAB and <a href="https://www.gnu.org/software/octave/">GNU Octave</a> can also read the CSV histograms.
+    HDF5 output additionally requires Geant4 to have been built with <code>GEANT4_USE_HDF5=ON</code>
+    and the HDF5 dependency. See the
+    <a
+    href="https://geant4-userdoc.web.cern.ch/UsersGuides/ForApplicationDeveloper/html/Analysis/managers.html">
+    analysis guide</a>.
 </div>
-
-
-
-

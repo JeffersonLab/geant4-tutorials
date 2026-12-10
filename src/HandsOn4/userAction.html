@@ -20,17 +20,18 @@ over the entire run. We will also show how to <i>merge</i>
 
 The goal of these two exercises is to calculate the average energy
 released in the electromagnetic and hadronic calorimeter and the
-average partial shower shape.
+average electromagnetic-section signal fraction.
 <br/><br/>
 
 <div class="info">
 	A shower shape is a quantity that
 	describes the characteristic spatial dimensions of
-	particle showers in calorimeters. In this example we will calcualte
-	the fraction of energy released in the electromagnetic
-	calorimeter. An electron or gamma has the
-	<i>em fraction</i> very close to 1; a hadron will have a smaller
-	value of the em fraction.
+    particle showers in calorimeters. Here we use a simple proxy: the event-wise ratio
+    <code>E_em/(E_em+E_had)</code>, where the energies are the recorded calorimeter signals.
+    The hadronic signal includes only scintillator deposits, excluding energy deposited in the lead absorber.
+    This ratio is not a calibrated total-energy measurement or the intrinsic electromagnetic shower fraction.
+    We average the ratio over events with positive recorded energy and report their count separately.
+    Mean energies are averaged over all simulated events, including zero-signal events.
 </div>
 
 <br/>
@@ -47,7 +48,7 @@ average partial shower shape.
 		<code>RunAction.cc</code>, that implements the user defined
 		<code>G4UserRunAction</code> class, to retrieve the information
 		collected in the first exercise and dump on screen the results of your
-		data analysis: energy in calorimeters and shower shape.<br/>
+		data analysis: recorded calorimeter energies and the signal fraction.<br/>
 	</li>
 </ul>
 
@@ -69,11 +70,11 @@ Create a user-defined run class.
 
 Modify the file <code>Run.hh</code>, a class inheriting
 from <code>G4Run</code>: extend the class to contain the information
-to be stored (of types double):
+to be stored: double-valued sums and an integer count of positive-signal events:
 
 <ul>
 	<li>the total energy deposited in the two calorimeters</li>
-	<li>the accumulated shower shape</li>
+	<li>the accumulated signal fraction and the number of events with positive recorded energy</li>
 </ul>
 
 <br/>
@@ -88,26 +89,23 @@ track of the hits collection ids.<br/><br/>
 </div>
 
 <h4>Solution</h4>
+Add these getters and data members inside the existing <code>Run</code> class:
 <codeblock>
-	<div class="filename"> File: Run.hh</div>
-	<br/>
-	class Run : public G4Run {<br/>
-	public:<br/>
-	&emsp;Run();<br/>
-	&emsp;virtual ~Run() {};<br/>
-	&emsp;virtual void RecordEvent(const G4Event*);<br/>
-	&emsp;virtual void Merge(const G4Run*);<br/>
-	<div class="tbmodified">
-		&emsp;G4double GetEmEnergy() const { return em_ene; }<br/>
-		&emsp;G4double GetHadEnergy() const { return had_ene; }<br/>
-		&emsp;G4double GetShowerShape() const { return shower_shape; }<br/>
-		private:<br/>
-		&emsp;G4double em_ene; //accumulated energy in EM calo<br/>
-		&emsp;G4double had_ene;//accumulated energy in HAD calo<br/>
-		&emsp;G4double shower_shape;//accumulated shower shape (EM/(EM+HAD) )<br/>
-		&emsp;G4int ECHCID; //ID for EM hits collection<br/>
-		&emsp;G4int HCHCID; //ID for HAD hits collection<br/>
-	</div>
+    <div class="filename">File: Run.hh</div>
+    // Exercise 1 Step 1:<br/>
+    <div class="tbmodified">
+        G4double GetEmEnergy() const { return em_ene; }<br/>
+            G4double GetHadEnergy() const { return had_ene; }<br/>
+            G4double GetShowerShape() const { return shower_shape; }<br/>
+            G4int GetSignalEvents() const { return signal_events; }<br/>
+        private:<br/>
+            G4double em_ene;<br/>
+            G4double had_ene;<br/>
+            G4double shower_shape;<br/>
+            G4int signal_events;<br/>
+            G4int ECHCID;<br/>
+            G4int HCHCID;<br/>
+    </div>
 </codeblock>
 
 <br/><br/>
@@ -126,71 +124,97 @@ the end of each event passing the pointer to the current event.
 <br/><br/>
 Retrieve here the hits collections of both calorimeters, loop on all hits and
 calculate the needed physics quantities. In the constructor of Run class
-initialize the class data members to an initial value (0 for energy
-and shape and -1 for ids).
+initialize the class data members to an initial value (0 for energy, the fraction sum and the positive-signal
+    counter, and -1 for IDs).
 
 <br/><br/>
 
 <div class="info">
 	<strong>Hint:</strong> Note that the initial value of -1 for hits id allows
 	you to be efficient in searching the hits by collection: if id==-1 you
-	need to search the collections, if not you already did this opeartion
+	need to search the collections, if not you already did this operation
 	and you can skip the heavy search by string.
 </div>
 
 <h4>Solution</h4>
+Replace the existing constructor with this initialized version:
 <codeblock>
-	<div class="filename"> File: Run.cc</div>
-	<br/>
-	<div class="tbmodified">
-		Run::Run(): G4Run(), em_ene(0), had_ene(0), shower_shape(0) , ECHCID(-1), HCHCID(-1) { } <br/>
-	</div>
-	void Run::RecordEvent(const G4Event* evt)<br/>
-	{<br/>
-	<div class="tbmodified">
-		// Forward call to base class<br/>
-		// This is important, can you tell why?<br/>
-		G4Run::RecordEvent(evt);<br/>
-		<br/>
-		if ( ECHCID == -1 || HCHCID == -1) {<br/>
-		&emsp; G4SDManager* sdManager = G4SDManager::GetSDMpointer();<br/>
-		&emsp; ECHCID = sdManager-&gt;GetCollectionID("EMcalorimeter/EMcalorimeterColl");<br/>
-		&emsp; HCHCID = sdManager-&gt;GetCollectionID("HadCalorimeter/HadCalorimeterColl");<br/>
-		}<br/>
-		G4HCofThisEvent* hce = evt-&gt;GetHCofThisEvent();<br/>
-		if (!hce) {<br/>
-		&emsp; G4ExceptionDescription msg;<br/>
-		&emsp; msg &lt;&lt; "No hits collection of this event found.\n";<br/>
-		&emsp; G4Exception("Run::RecordEvent()","Code001", JustWarning, msg);<br/>
-		&emsp; return;<br/>
-		}<br/>
-		const EmCalorimeterHitsCollection* emHC = static_cast&lt;const EmCalorimeterHitsCollection*&gt;(hce-&gt;GetHC(ECHCID));<br/>
-		const HadCalorimeterHitsCollection* hadHC = static_cast&lt;const HadCalorimeterHitsCollection*&gt;(hce-&gt;GetHC(HCHCID));<br/>
-		if ( !emHC || !hadHC )<br/>
-		{<br/>
-		&emsp; G4ExceptionDescription msg;<br/>
-		&emsp; msg &lt;&lt; "Some of hits collections of this event not found.\n";<br/>
-		&emsp; G4Exception("Run::RecordEvent()","Code001", JustWarning, msg);<br/>
-		&emsp; return;<br/>
-		}<br/>
-		G4double em = 0;<br/>
-		G4double had = 0;<br/>
-		for (size_t i=0;i&lt;emHC-&gt;GetSize();i++)<br/>
-		{<br/>
-		&emsp; EmCalorimeterHit* hit = (*emHC)[i];<br/>
-		&emsp; em += hit-&gt;GetEdep();<br/>
-		}<br/>
-		for (size_t i=0;i&lt;hadHC-&gt;GetSize();i++)<br/>
-		{<br/>
-		&emsp; HadCalorimeterHit* hit = (*hadHC)[i];<br/>
-		&emsp; had += hit-&gt;GetEdep();<br/>
-		}<br/>
-		had_ene += had;<br/>
-		em_ene += em;<br/>
-		if ( had+em &gt; 0 ) //Protect agains the case had+em=0<br/>
-		&emsp; shower_shape += ( em/(had+em) );<br/>
-		<br/>
-	</div>
+    <div class="filename">File: Run.cc</div>
+    // Exercise 1 Step 2:<br/>
+    <div class="tbmodified">
+        Run::Run() :<br/>
+            G4Run(),<br/>
+            em_ene(0),<br/>
+            had_ene(0),<br/>
+            shower_shape(0),<br/>
+            signal_events(0),<br/>
+            ECHCID(-1),<br/>
+            HCHCID(-1)<br/>
+        { }<br/>
+    </div>
+</codeblock>
+
+Insert the following into the existing <code>RecordEvent</code> method. Each collection ID is checked
+before <code>GetHC()</code>, which does not check its index. The base-class call counts every simulated event.
+<codeblock>
+    <div class="filename">File: Run.cc</div>
+    // Exercise 1 Step 2:<br/>
+    <div class="tbmodified">
+        G4Run::RecordEvent(evt);<br/>
+        <br/>
+        auto* sdManager = G4SDManager::GetSDMpointer();<br/>
+        if (ECHCID &lt; 0) ECHCID = sdManager-&gt;GetCollectionID("EMcalorimeter/EMcalorimeterColl");<br/>
+        if (HCHCID &lt; 0) HCHCID = sdManager-&gt;GetCollectionID("HadCalorimeter/HadCalorimeterColl");<br/>
+        G4HCofThisEvent* hce = evt-&gt;GetHCofThisEvent();<br/>
+        if (!hce) {<br/>
+            G4ExceptionDescription msg;<br/>
+            msg &lt;&lt; "No hits collection of this event found.\n";<br/>
+            G4Exception("Run::RecordEvent()",<br/>
+                        "Code001", JustWarning, msg);<br/>
+            return;<br/>
+        <br/>
+        }<br/>
+        if (ECHCID &lt; 0 || HCHCID &lt; 0 ||<br/>
+            static_cast&lt;std::size_t&gt;(ECHCID) &gt;= hce-&gt;GetCapacity() ||<br/>
+            static_cast&lt;std::size_t&gt;(HCHCID) &gt;= hce-&gt;GetCapacity())<br/>
+        {<br/>
+            G4Exception("Run::RecordEvent()", "Code002", JustWarning,<br/>
+                        "A calorimeter collection ID is unavailable or out of range.");<br/>
+            return;<br/>
+        }<br/>
+        const EmCalorimeterHitsCollection* emHC =<br/>
+            static_cast&lt;const EmCalorimeterHitsCollection*&gt;(hce-&gt;GetHC(ECHCID));<br/>
+        const HadCalorimeterHitsCollection* hadHC =<br/>
+            static_cast&lt;const HadCalorimeterHitsCollection*&gt;(hce-&gt;GetHC(HCHCID));<br/>
+        if ( !emHC || !hadHC )<br/>
+        {<br/>
+            G4ExceptionDescription msg;<br/>
+            msg &lt;&lt; "Some of hits collections of this event not found.\n";<br/>
+            G4Exception("Run::RecordEvent()",<br/>
+                        "Code001", JustWarning, msg);<br/>
+            return;<br/>
+        <br/>
+        }<br/>
+        G4double em = 0;<br/>
+        G4double had = 0;<br/>
+        for (size_t i=0;i&lt;emHC-&gt;GetSize();i++)<br/>
+        {<br/>
+            EmCalorimeterHit* hit = (*emHC)[i];<br/>
+            em += hit-&gt;GetEdep();<br/>
+        }<br/>
+        for (size_t i=0;i&lt;hadHC-&gt;GetSize();i++)<br/>
+        {<br/>
+            HadCalorimeterHit* hit = (*hadHC)[i];<br/>
+            had += hit-&gt;GetEdep();<br/>
+        }<br/>
+        had_ene += had;<br/>
+        em_ene += em;<br/>
+        if (had+em &gt; 0)<br/>
+        {<br/>
+            shower_shape += em/(had+em);<br/>
+            ++signal_events;<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 
@@ -236,21 +260,18 @@ The animation below explains what is happening under the hood.
 
 
 <h4>Solution</h4>
+Insert this code in <code>Merge</code>, including the signal-event count and base-class call:
 <codeblock>
-	<div class="filename"> File: Run.cc</div>
-	<br/>
-	void Run::Merge(const G4Run* aRun)<br/>
-	{<br/>
-	<div class="tbmodified">
-		&emsp; const Run* localRun = static_cast&lt;const Run*&gt;(aRun);<br/>
-		&emsp; em_ene += localRun-&gt;GetEmEnergy();<br/>
-		&emsp; had_ene += localRun-&gt;GetHadEnergy();<br/>
-		&emsp; shower_shape += localRun-&gt;GetShowerShape();<br/>
-		&emsp; // Forward call to base-class<br/>
-		&emsp; // This is important, can you tell why?<br/>
-		&emsp; G4Run::Merge(localRun);<br/>
-	</div>
-	}
+    <div class="filename">File: Run.cc</div>
+    // Exercise 1 Step 3:<br/>
+    <div class="tbmodified">
+        const Run* localRun = static_cast&lt;const Run*&gt;(aRun);<br/>
+        em_ene += localRun-&gt;GetEmEnergy();<br/>
+        had_ene += localRun-&gt;GetHadEnergy();<br/>
+        shower_shape += localRun-&gt;GetShowerShape();<br/>
+        signal_events += localRun-&gt;GetSignalEvents();<br/>
+        G4Run::Merge(localRun);<br/>
+    </div>
 </codeblock>
 
 
@@ -273,16 +294,13 @@ Geant4 at the beginning of each run). The method is already implemented in
 
 
 <h4>Solution</h4>
+Replace the existing <code>return new G4Run;</code> in <code>GenerateRun</code>:
 <codeblock>
-	<div class="filename"> File: RunAction.cc</div>
-	<br/>
-
-	<div class="tbmodified">
-		G4Run* RunAction::GenerateRun() {<br/>
-		return new Run;<br/>
-		}
-	</div>
-
+    <div class="filename">File: RunAction.cc</div>
+    // Exercise 1 Step 4:<br/>
+    <div class="tbmodified">
+        return new Run;<br/>
+    </div>
 </codeblock>
 
 
@@ -306,7 +324,7 @@ To do that we modify the method <code>EndOfRunAction</code> of
 the <code>RunAction</code> class (<code>RunAction.cc</code> file). <br/>
 
 Retrieve from the run object the information you need and calculate the average
-energy release in calorimeters and the shower shape.<br/>
+recorded energy in calorimeters and the signal fraction.<br/>
 
 <br/><br/>
 
@@ -328,38 +346,45 @@ energy release in calorimeters and the shower shape.<br/>
 
 
 <h4>Solution</h4>
+Insert this summary code in <code>EndOfRunAction</code>. <code>IsMaster()</code> selects the final
+combined result. The file-writing code added in Exercise 3 must
+remain outside this condition so every required thread writes its analysis data.
 <codeblock>
-	<div class="filename"> File: RunAction.cc</div>
-	<br/>
-	void RunAction::EndOfRunAction(const G4Run* run)<br/>
-	{<br/>
-	<div class="tbmodified">
-		&emsp;const Run* myrun = dynamic_cast&lt;const Run*&gt;(run);<br/>
-		&emsp;if ( myrun )<br/>
-		&emsp;{<br/>
-		&emsp;&emsp; G4int nEvents = myrun-&gt;GetNumberOfEvent();<br/>
-		&emsp;&emsp; if ( nEvents &lt; 1 )<br/>
-		&emsp;&emsp; {<br/>
-		&emsp;&emsp;&emsp; G4ExceptionDescription msg;<br/>
-		&emsp;&emsp;&emsp; msg &lt;&lt; "Run consists of 0 events";<br/>
-		&emsp;&emsp;&emsp; G4Exception("RunAction::EndOfRunAction()","Code001", JustWarning, msg);<br/>
-		&emsp;&emsp; }<br/>
-		&emsp;&emsp; G4double em_ene = myrun-&gt;GetEmEnergy();<br/>
-		&emsp;&emsp; G4double had_ene = myrun-&gt;GetHadEnergy();<br/>
-		&emsp;&emsp; G4double shower_shape = myrun-&gt;GetShowerShape();<br/>
-		&emsp;&emsp; G4int safety = ( nEvents &gt; 0 ? nEvents : 1);//To avoid divisions by zero<br/>
-		<br/>
-		&emsp;&emsp; G4cout&lt;&lt;"Run["&lt;&lt;myrun-&gt;GetRunID()&lt;&lt;"] With: "&lt;&lt;nEvents&lt;&lt;"Events\n"<br/>
-		&emsp;&emsp; &lt;&lt;" &lt;E_em&gt;="&lt;&lt;G4BestUnit(em_ene/safety,"Energy")&lt;&lt;"\n"<br/>
-		&emsp;&emsp; &lt;&lt;" &lt;E_had&gt;="&lt;&lt;G4BestUnit(had_ene/safety,"Energy")&lt;&lt;"\n"<br/>
-		&emsp;&emsp; &lt;&lt;" &lt;E&gt;="&lt;&lt;G4BestUnit((em_ene+had_ene)/safety,"Energy")&lt;&lt;"\n"<br/>
-		&emsp;&emsp; &lt;&lt;" &lt;ShowerShape&gt;="&lt;&lt;shower_shape/safety&lt;&lt;G4endl;<br/>
-		&emsp;} else {<br/>
-		&emsp;&emsp;G4ExceptionDescription msg;<br/>
-		&emsp;&emsp;msg &lt;&lt; "Run is not of correct type, skipping analysis";<br/>
-		&emsp;&emsp;G4Exception("RunAction::EndOfRunAction()","Code001", JustWarning, msg);<br/>
-		&emsp;}
-	</div>
+    <div class="filename">File: RunAction.cc</div>
+    // Exercise 2:<br/>
+    <div class="tbmodified">
+        if (IsMaster())<br/>
+        {<br/>
+            const auto* myrun = dynamic_cast&lt;const Run*&gt;(run);<br/>
+            if (myrun)<br/>
+            {<br/>
+                const auto nEvents = myrun-&gt;GetNumberOfEvent();<br/>
+                G4cout &lt;&lt; "Run[" &lt;&lt; myrun-&gt;GetRunID() &lt;&lt; "] With: " &lt;&lt; nEvents
+                    &lt;&lt; " Events" &lt;&lt; G4endl;<br/>
+                if (nEvents &gt; 0)<br/>
+                {<br/>
+                    G4cout &lt;&lt; " &lt;E_em&gt;=" &lt;&lt; G4BestUnit(myrun-&gt;GetEmEnergy()/nEvents,
+                        "Energy") &lt;&lt; G4endl<br/>
+                           &lt;&lt; " &lt;E_had&gt;=" &lt;&lt; G4BestUnit(myrun-&gt;GetHadEnergy()/nEvents,
+                               "Energy") &lt;&lt; G4endl<br/>
+                           &lt;&lt; " &lt;E&gt;=" &lt;&lt;
+                               G4BestUnit((myrun-&gt;GetEmEnergy()+myrun-&gt;GetHadEnergy())/nEvents,<br/>
+                                                   "Energy") &lt;&lt; G4endl;<br/>
+                }<br/>
+                const auto nSignal = myrun-&gt;GetSignalEvents();<br/>
+                G4cout &lt;&lt; " Events with positive recorded energy: " &lt;&lt; nSignal &lt;&lt; G4endl;<br/>
+                if (nSignal &gt; 0)<br/>
+                    G4cout &lt;&lt; " &lt;EM signal fraction&gt;=" &lt;&lt; myrun-&gt;GetShowerShape()/nSignal
+                        &lt;&lt; G4endl;<br/>
+                else<br/>
+                    G4cout &lt;&lt; " &lt;EM signal fraction&gt;=undefined (no positive recorded energy)"
+                        &lt;&lt; G4endl;<br/>
+            }<br/>
+            else<br/>
+                G4Exception("RunAction::EndOfRunAction()", "Run001", JustWarning,<br/>
+                            "Run is not of the expected type; skipping the summary.");<br/>
+        }<br/>
+    </div>
 </codeblock>
 
 

@@ -37,6 +37,8 @@
 #include "HadCalorimeterSD.hh"
 
 #include "G4FieldManager.hh"
+#include "G4AutoDelete.hh"
+#include "G4ApplicationState.hh"
 #include "G4TransportationManager.hh"
 #include "G4Mag_UsualEqRhs.hh"
 
@@ -79,7 +81,7 @@ DetectorConstruction::DetectorConstruction()
   fHodoscope1Logical(0), fHodoscope2Logical(0),
   fWirePlane1Logical(0), fWirePlane2Logical(0),
   fCellLogical(0), fHadCalScintiLogical(0),
-  fMagneticLogical(0),
+  fMagneticLogical(0), fStepLimit(nullptr),
   fVisAttributes(),
   fArmAngle(30.*deg), fArmRotation(0), fSecondArmPhys(0)
 
@@ -97,6 +99,7 @@ DetectorConstruction::~DetectorConstruction()
 {
     delete fArmRotation;
     delete fMessenger;
+    delete fStepLimit;
     
     for (G4int i=0; i<G4int(fVisAttributes.size()); ++i) 
     {
@@ -149,8 +152,8 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                       false,0,checkOverlaps);
     
     // set step limit in tube with magnetic field  
-    G4UserLimits* userLimits = new G4UserLimits(1*m);
-    fMagneticLogical->SetUserLimits(userLimits);
+    if (!fStepLimit) fStepLimit = new G4UserLimits(1*m);
+    fMagneticLogical->SetUserLimits(fStepLimit);
     
     // first arm
     G4VSolid* firstArmSolid 
@@ -402,7 +405,11 @@ void DetectorConstruction::ConstructSDandField()
     fHadCalScintiLogical->SetSensitiveDetector(hadCalorimeter);
 
     // magnetic field ----------------------------------------------------------
-    fMagneticField = new MagneticField();
+    if (!fMagneticField)
+    {
+        fMagneticField = new MagneticField();
+        G4AutoDelete::Register(fMagneticField);
+    }
     fFieldMgr = new G4FieldManager();
     fFieldMgr->SetDetectorField(fMagneticField);
     fFieldMgr->CreateChordFinder(fMagneticField);
@@ -453,15 +460,10 @@ void DetectorConstruction::ConstructMaterials()
 
 void DetectorConstruction::SetArmAngle(G4double val)
 {
-    if (!fSecondArmPhys)
-    {
-        G4cerr << "Detector has not yet been constructed." << G4endl;
-        return;
-    }
-    
     fArmAngle = val;
     *fArmRotation = G4RotationMatrix();  // make it unit vector
     fArmRotation->rotateY(fArmAngle);
+    if (!fSecondArmPhys) return;
     G4double x = -5.*m * std::sin(fArmAngle);
     G4double z = 5.*m * std::cos(fArmAngle);
     fSecondArmPhys->SetTranslation(G4ThreeVector(x,0.,z));
@@ -484,6 +486,7 @@ void DetectorConstruction::DefineCommands()
       = fMessenger->DeclareMethodWithUnit("armAngle","deg",
                                   &DetectorConstruction::SetArmAngle, 
                                   "Set rotation angle of the second arm.");
+    armAngleCmd.SetStates(G4State_PreInit, G4State_Idle);
     armAngleCmd.SetParameterName("angle", true);
     armAngleCmd.SetRange("angle>=0. && angle<180.");
     armAngleCmd.SetDefaultValue("30.");

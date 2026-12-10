@@ -30,157 +30,92 @@
 
 #include "RunAction.hh"
 #include "Run.hh"
-
+#include "G4AnalysisManager.hh"
+#include "G4Threading.hh"
 #include "G4UnitsTable.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4AnalysisManager.hh"
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-RunAction::RunAction()
- : G4UserRunAction()
+RunAction::RunAction() : G4UserRunAction()
 {
-  
-  //=================================
-  // Exercise 3 Step 1:
-  // Create an output file containing
-  // the histograms and the ntuple
-  // Histograms:
-  // 1D -> Drift Chamber 1 containing number of hits (50 bins from 0 to 50)
-  // 1D -> Drift Chamber 2 containing number of hits (50 bins from 0 to 50)
-  // 2D -> Drift Chamber 1 X vs Y binning: 50[-1000,1000] x 50[-300,300]
-  // 2D -> Drift Chamber 2 X vs Y binning: 50[-1000,1000] x 50[-300,300]
-  // Ntuple:
-  // Integer Column: Number Hits Drift Chamber 1
-  // Integer Column: Number Hits Drift Chamber 2
-  // Double Column : Energy in EM Calo
-  // Double Column : Energy in HAD Calo
-  // Double Column : Time on hodoscope 1
-  // Double Column : Time on hodoscope 2
-    
-  // Create analysis manager
-  // Create analysis manager, set output format and file name
-  auto analysisManager = G4AnalysisManager::Instance();
- 
-  // Default settings
-  analysisManager->SetDefaultFileType("root");
-  G4cout << "Using " << analysisManager->GetType() << G4endl;
-  analysisManager->SetVerboseLevel(1);
-  analysisManager->SetFileName("Tutorial");
-
-  // Book histograms, ntuple
-  //
-  
-  // Creating 1D histograms
-  analysisManager
-    ->CreateH1("Chamber1","Drift Chamber 1 # Hits", 50, 0., 50); // h1 Id = 0
-  analysisManager
-    ->CreateH1("Chamber2","Drift Chamber 2 # Hits", 50, 0., 50); // h1 Id = 1
-  
-  // Creating 2D histograms
-  analysisManager                                                
-    ->CreateH2("Chamber1_XY","Drift Chamber 1 X vs Y",           // h2 Id = 0
-               50, -1000., 1000, 50, -300., 300.); 
-  analysisManager                                                
-    ->CreateH2("Chamber2_XY","Drift Chamber 2 X vs Y",           // h2 Id = 1
-               50, -1500., 1500, 50, -300., 300.);
-
-  // Creating ntuple
-  //
-  analysisManager->CreateNtuple("Tutorial", "Hits");
-  analysisManager->CreateNtupleIColumn("Dc1Hits");  // column Id = 0
-  analysisManager->CreateNtupleIColumn("Dc2Hits");  // column Id = 1
-  analysisManager->CreateNtupleDColumn("ECEnergy"); // column Id = 2
-  analysisManager->CreateNtupleDColumn("HCEnergy"); // column Id = 3
-  analysisManager->CreateNtupleDColumn("Time1");    // column Id = 4
-  analysisManager->CreateNtupleDColumn("Time2");    // column Id = 5
-  analysisManager->FinishNtuple();
+    // Exercise 3 Step 1: book four histograms and one ntuple.
+    auto* analysisManager = G4AnalysisManager::Instance();
+    analysisManager->SetDefaultFileType("root");
+    analysisManager->SetFileName("Tutorial");
+    analysisManager->SetVerboseLevel(1);
+    analysisManager->CreateH1("Chamber1", "Drift Chamber 1 # Hits", 50, 0., 50.);
+    analysisManager->CreateH1("Chamber2", "Drift Chamber 2 # Hits", 50, 0., 50.);
+    analysisManager->CreateH2("Chamber1_XY", "Drift Chamber 1 X vs Y [mm]",
+                              50, -1000., 1000., 50, -300., 300.);
+    analysisManager->CreateH2("Chamber2_XY", "Drift Chamber 2 X vs Y [mm]",
+                              50, -1500., 1500., 50, -300., 300.);
+    analysisManager->CreateNtuple("Tutorial", "Hits");
+    analysisManager->CreateNtupleIColumn("Dc1Hits");
+    analysisManager->CreateNtupleIColumn("Dc2Hits");
+    analysisManager->CreateNtupleDColumn("ECEnergy"); // MeV
+    analysisManager->CreateNtupleDColumn("HCEnergy"); // MeV, active scintillator only
+    analysisManager->CreateNtupleDColumn("Time1");    // ns, -1 when no hit
+    analysisManager->CreateNtupleDColumn("Time2");    // ns, -1 when no hit
+    analysisManager->CreateNtupleIColumn("EventID");  // unique within this run
+    analysisManager->FinishNtuple();
 }
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+RunAction::~RunAction() = default;
 
-RunAction::~RunAction()
+void RunAction::BeginOfRunAction(const G4Run*)
 {
+    // Exercise 3 Step 2: configure merging before the first OpenFile().
+    auto* analysisManager = G4AnalysisManager::Instance();
+    if (!fAnalysisConfigured)
+    {
+        auto type = analysisManager->GetDefaultFileType();
+        const auto name = analysisManager->GetFileName();
+        const auto dot = name.find_last_of('.');
+        if (dot != G4String::npos) type = name.substr(dot+1);
+        analysisManager->SetNtupleMerging(type == "root" && G4Threading::IsMultithreadedApplication());
+        fAnalysisConfigured = true;
+    }
+    if (!analysisManager->OpenFile())
+        G4Exception("RunAction::BeginOfRunAction()", "Analysis001", FatalException,
+                    "Cannot open the analysis output file.");
 }
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-void RunAction::BeginOfRunAction(const G4Run* /*run*/)
-{
-
-    
-  //inform the runManager to save random number seed
-  //G4RunManager::GetRunManager()->SetRandomNumberStore(true);
-  
-  // Get analysis manager
-  auto analysisManager = G4AnalysisManager::Instance();
-
-  //=================================
-  // Exercise 3 Step 2:
-  // Open output file at each new run
-
-    // Open an output file
-  // The default file name is set in RunAction::RunAction(),
-  // it can be overwritten in a macro
-  analysisManager->OpenFile();
-}
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-//=================================
-// Exercise 2:
-// Collect the energy accumulated in the local Run
-// And dump on screen the needed physics quantities
-// for this particular run.
 void RunAction::EndOfRunAction(const G4Run* run)
 {
-    const Run* myrun = dynamic_cast<const Run*>(run);
-    if ( myrun )
+    // Exercise 2: print the combined run summary once.
+    if (IsMaster())
     {
-        G4int nEvents = myrun->GetNumberOfEvent();
-        if ( nEvents < 1 )
+        const auto* myrun = dynamic_cast<const Run*>(run);
+        if (myrun)
         {
-            G4ExceptionDescription msg;
-            msg << "Run consists of 0 events";
-            G4Exception("RunAction::EndOfRunAction()",
-                        "Code001", JustWarning, msg);
+            const auto nEvents = myrun->GetNumberOfEvent();
+            G4cout << "Run[" << myrun->GetRunID() << "] With: " << nEvents << " Events" << G4endl;
+            if (nEvents > 0)
+            {
+                G4cout << " <E_em>=" << G4BestUnit(myrun->GetEmEnergy()/nEvents, "Energy") << G4endl
+                       << " <E_had>=" << G4BestUnit(myrun->GetHadEnergy()/nEvents, "Energy") << G4endl
+                       << " <E>=" << G4BestUnit((myrun->GetEmEnergy()+myrun->GetHadEnergy())/nEvents,
+                                               "Energy") << G4endl;
+            }
+            const auto nSignal = myrun->GetSignalEvents();
+            G4cout << " Events with positive recorded energy: " << nSignal << G4endl;
+            if (nSignal > 0)
+                G4cout << " <EM signal fraction>=" << myrun->GetShowerShape()/nSignal << G4endl;
+            else
+                G4cout << " <EM signal fraction>=undefined (no positive recorded energy)" << G4endl;
         }
-        G4double em_ene = myrun->GetEmEnergy();
-        G4double had_ene = myrun->GetHadEnergy();
-        G4double shower_shape = myrun->GetShowerShape();
-	G4int safety = ( nEvents > 0 ? nEvents : 1);//To avoid divisions by zero
-        G4cout<<"Run["<<myrun->GetRunID()<<"] With: "<<nEvents<<"Events\n"
-        <<" <E_em>="<<G4BestUnit(em_ene/safety,"Energy")<<"\n"
-        <<" <E_had>="<<G4BestUnit(had_ene/safety,"Energy")<<"\n"
-        <<" <E>="<<G4BestUnit((em_ene+had_ene)/safety,"Energy")<<"\n"
-        <<" <ShowerShape>="<<shower_shape/safety<<G4endl;
-    } else {
-        G4ExceptionDescription msg;
-        msg << "Run is not of correct type, skypping analysis via RunAction";
-        G4Exception("RunAction::EndOfRunAction()",
-                    "Code001", JustWarning, msg);
+        else
+            G4Exception("RunAction::EndOfRunAction()", "Run001", JustWarning,
+                        "Run is not of the expected type; skipping the summary.");
     }
-    
-  //=================================
-  // Exercise 3 Step 3:
-  // Write and close output file
-    
-  // save histograms & ntuple
-  //
-  G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
-  analysisManager->Write();
-  analysisManager->CloseFile();
 
+    // Exercise 3 Step 3: every thread must write and close its analysis output.
+    auto* analysisManager = G4AnalysisManager::Instance();
+    analysisManager->Write();
+    analysisManager->CloseFile(); // resets data for the next run; bookings are retained
 }
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-//=================================
-// Exercise 1 Step 4:
-// Implement this method,
-// instead of creating a generic G4Run
-// create a user-defined Run
-G4Run* RunAction::GenerateRun() {
+// Exercise 1 Step 4: use our run class on the master and workers.
+G4Run* RunAction::GenerateRun()
+{
     return new Run;
 }
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

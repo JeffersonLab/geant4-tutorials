@@ -1,0 +1,42 @@
+<h2><a class="content" id="ho4_physics">Choosing a Physics List</a></h2>
+
+<div class="lecture">
+    <strong>Related lectures:</strong> Physics lists, Hadronic physics
+</div>
+
+<h3>Exercise 4.a</h3>
+Use <code>G4PhysListFactory</code> in <code>tutorial.cc</code> to select a reference physics list.
+The required headers are already present. Replace the direct construction of <code>FTFP_BERT</code> with:
+<codeblock>
+    <div class="filename">File: tutorial.cc</div>
+    // Exercise 4.a and 4.b<br/>
+    <div class="tbmodified">
+        G4PhysListFactory factory;<br/>
+        G4VModularPhysicsList* physicsList = factory.ReferencePhysList();<br/>
+    </div>
+</codeblock>
+Keep the existing registration of <code>G4StepLimiterPhysics</code> and the call to
+<code>SetUserInitialization(physicsList)</code>. <code>ReferencePhysList()</code> reads the
+<code>PHYSLIST</code> environment variable, falling back to <code>FTFP_BERT</code> when it is unset.
+For bash or zsh, a batch example from the build directory is:
+<codeblock>
+    $ PHYSLIST=FTFP_BERT ./G4tut smoke.mac
+</codeblock>
+For csh or tcsh, set <code>PHYSLIST</code> with <code>setenv</code> before launching the program.
+Select the physics list before starting the application; rebuild after changing C++ initialization code.
+
+<h3>Exercise 4.b</h3>
+In the same initialization block, replace the reference list's ion-physics constructor with
+<code>G4IonQMDPhysics</code>:
+<codeblock>
+    <div class="filename">File: tutorial.cc</div>
+    // Exercise 4.a and 4.b<br/>
+    <div class="tbmodified">
+        physicsList-&gt;ReplacePhysics(new G4IonQMDPhysics());<br/>
+    </div>
+</codeblock>
+Place this after registering the step limiter and before passing the list to the run manager.
+Use <code>ReplacePhysics</code> so the ion constructor replaces the existing one instead of duplicating it.
+The problem starts with <code>FTFP_BERT</code> and step limiting; the solution includes both changes from
+Exercise 4. This is an ion-interaction model choice, so electron/proton comparison results alone do not
+validate its ion physics. This tutorial does not simulate optical scintillation or photodetector readout.

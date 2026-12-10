@@ -1,284 +1,133 @@
+Hands On 4: First Physics Measurements (problem)
 
-    =========================================================
-    Geant4 - an Object-Oriented Toolkit for Simulation in HEP
-    =========================================================
+This application extends Hands On 3 with drift-chamber and calorimeter readout,
+a custom G4Run for energy accumulation, and G4AnalysisManager output.
+The geometry has two arms, a central magnetic field, 80 CsI crystals, and a
+lead/scintillator sampling calorimeter. The hadronic hits sum energy only in
+the active scintillator; energy deposited in the lead absorber is not recorded.
 
-                        Hands on 4
-			-------------------- 
+EXERCISES
 
-  This example implements a double-arm spectrometer with wire chambers, 
-  hodoscopes and calorimeters.  Event simulation and collection are 
-  enabled, as well as event display and analysis.
+1. Extend Run with energy totals, a sum of event-wise EM signal fractions,
+   a positive-signal event count, collection IDs, RecordEvent, and Merge.
+   Keep the G4Run base-class calls so event counts are recorded and merged.
+2. Print the combined result once from RunAction. Mean energies use all
+   simulated events. The fraction E_em/(E_em+E_had) is averaged only over
+   events with positive recorded energy; report their count separately.
+   If that count is zero, the mean fraction is undefined. This signal ratio
+   is a shower-shape proxy, not a calibrated measurement of total energy.
+3. Book four histograms and a seven-column event ntuple; open, fill, write,
+   and close files. Problem bodies are intentionally unfinished. The initial
+   problem runs but writes no analysis files until these steps are completed.
+4. Select a reference list with G4PhysListFactory and replace its ion-physics
+   constructor with G4IonQMDPhysics. The problem starts with FTFP_BERT plus
+   G4StepLimiterPhysics. The solution includes the factory/QMD changes.
+   PHYSLIST selects the reference list; FTFP_BERT is the fallback when unset.
+   Optical scintillation and photodetector readout are not simulated.
 
-  It is adapted from example/basic/B5
+BUILD AND RUN
 
+Set G4TUTORIAL and load the Geant4 environment as described in Hands On 1.
+Place the archive in G4TUTORIAL and keep source and build directories separate:
 
-  1- GEOMETRY
+  cd "$G4TUTORIAL"
+  mkdir -p HandsOn4
+  cd HandsOn4
+  tar xzf "$G4TUTORIAL/HandsOn4-problem.tar.gz"
+  mv HandsOn4-problem source
+  cmake source -B build
+  cd build
+  make -j 4
 
-   The spectrometer consists of two detector arms 
-   (see DetectorConstruction).  One arm provides 
-   position and timing information of the incident particle while the 
-   other collects position, timing and energy information of the particle
-   after it has been deflected by a magnetic field centered at the 
-   spectrometer pivot point.
- 
-     - First arm:  box filled with air, also containing:
+For an interactive session with an available viewer and display:
 
-         1 hodoscope (15 vertical strips of plastic scintillator)
-         1 drift chamber (5 horizontal argon gas layers with a 
-                          "virtual wire" at the center of each layer)
+  ./G4tut
 
-     - Second arm:  box filled with air, also containing:
+For batch operation:
 
-         1 hodoscope (25 vertical strips of plastic scintillator)
-         1 drift chamber (5 horizontal argon gas layers with a 
-                          "virtual wire" at the center of each layer)
-         1 electromagnetic calorimeter: 
-               a box sub-divided along x,y and z
-               axes into cells of CsI 
-         1 hadronic calorimeter: 
-               a box sub-divided along x,y, and z axes
-               into cells of lead, with a layer of 
-               plastic scintillator placed at the center 
-               of each cell
-         
-      - Magnetic field region: air-filled cylinder which contains
-                              the field (see B5MagneticField)
+  ./G4tut smoke.mac
+  ./G4tut run1.mac
+  ./G4tut run2.mac
 
-           The maximum step limit in the magnetic field region is also set 
-           via the G4UserLimits class in a similar way as in Example B2.
-           
-   The rotation angle of the second arm and the magnetic field value
-   can be set via the interactive command defined using the G4GenericMessenger 
-   class.                      
+smoke.mac runs two fixed electrons at 1 GeV/c with aligned arms and no field.
+run1.mac runs 1000 events with the current beam settings (initially protons).
+run2.mac is a self-contained comparison: 100 electrons, 100 protons, and
+100 positive pions, each at 1 GeV/c with aligned arms, zero field, and no
+beam spread. It uses tutorial_electron, tutorial_proton, and tutorial_pion
+as distinct output basenames. Equal momentum does not mean equal kinetic energy.
+The generator computes energy from momentum every event; /gun/energy does not
+set its energy. sigmaMomentum and sigmaAngle are uniform full widths, not
+Gaussian standard deviations. Select fixed primary mode before /gun/particle
+if randomization was enabled.
 
-  2- PHYSICS
+If desired, prefix a launch with G4FORCENUMBEROFTHREADS=2 to use two workers.
+Geometry and field settings may be changed between runs. The arm angle can
+also be set before initialization; the field command is available afterward.
+The GUI offers both random and fixed primary modes. vis.mac uses the default
+viewer, which can also be selected with G4VIS_DEFAULT_DRIVER.
 
-   This example implements a simple local physics list (see PhysicsList)
-   that implements only EM processes.
+ANALYSIS LIFETIME AND FILES
 
-  3- ACTION INITALIZATION
+Each worker and the master have their own RunAction and thread-local analysis
+manager. Book objects once in the constructor; Geant4 owns the manager, so do
+not delete it. The provided fAnalysisConfigured flag allows merging to be
+configured before the first file opens. Write and close analysis data on every
+required thread; only the final physics summary is restricted to the master.
+CloseFile() resets data for the next run while preserving the bookings.
 
-   ActionInitialization class
-   instantiates and registers to Geant4 kernel all user action classes.
-   
-   While in sequential mode the action classes are instatiated just once,
-   via invoking the method:
-      ActionInitialization::Build() 
-   in multi-threading mode the same method is invoked for each thread worker
-   and so all user action classes are defined thread-local.
+ROOT is the default format. Ntuples and histograms are merged into Tutorial.root.
+Generating ROOT output does not require ROOT libraries; the plot.C reader does.
+For CSV output, start a fresh interactive application and, before its first run,
+enter these Geant4 commands:
 
-   A run action class is instantiated both thread-local 
-   and global that's why its instance is created also in the method
-      ActionInitialization::BuildForMaster() 
-   which is invoked only in multi-threading mode.
+  /analysis/setDefaultFileType csv
+  /analysis/setFileName Tutorial
+  /control/execute run1.mac
 
-  4- PRIMARY GENERATOR
+Use root or xml instead of csv for the other built-in formats. HDF5 requires a
+Geant4 build configured with GEANT4_USE_HDF5=ON and its external dependency.
+An explicit filename extension overrides the default format. Select the ntuple
+format before the first output file; restart to change it. Keep a distinct
+basename for each run to avoid overwriting earlier output.
 
-   The primary generator action class employs the G4ParticleGun. 
-   The primary kinematics consists of a single particle which is 
-   is sent in the direction of the first spectrometer arm. 
+CSV histograms are merged and written separately:
+  Tutorial_h1_Chamber1.csv, Tutorial_h1_Chamber2.csv
+  Tutorial_h2_Chamber1_XY.csv, Tutorial_h2_Chamber2_XY.csv
+CSV worker ntuples are Tutorial_nt_Tutorial_t*.csv. XML histograms are in
+Tutorial.xml, with worker ntuples in Tutorial_nt_Tutorial_t*.xml.
+Ntuple merging is supported for ROOT, not CSV, XML, or HDF5. A run without
+workers has no worker suffix. Ntuple row order is not guaranteed.
 
-   The type of the particle and its several properties can be changed 
-   via the  G4 built-in commands of  the G4ParticleGun class or
-   this example command defined using the G4GenericMessenger class.
-       
-  
-  5- EVENT
+NTUPLE COLUMNS
 
-   An event consists of the generation of a single particle which is 
-   transported through the first spectrometer arm.  Here, a scintillator 
-   hodoscope records the reference time of the particle before it passes
-   through a drift chamber where the particle position is measured. 
-   Momentum analysis is performed as the particle passes through a magnetic
-   field at the spectrometer pivot and then into the second spectrometer 
-   arm.  In the second arm, the particle passes through another hodoscope
-   and drift chamber before interacting in the electromagnetic calorimeter.
-   Here it is likely that particles will induce electromagnetic showers.  
-   The shower energy is recorded in a three-dimensional array of CsI 
-   crystals.  Secondary particles from the shower, as well as primary 
-   particles which do not interact in the CsI crystals, pass into the 
-   hadronic calorimeter.  Here, the remaining energy is collected in a 
-   three-dimensional array of scintillator-lead sandwiches.
+  Dc1Hits, Dc2Hits     Drift-chamber hit counts.
+  ECEnergy, HCEnergy   Recorded energies in MeV; HAD includes scintillator only.
+  Time1, Time2        Earliest hodoscope global time in ns; -1 denotes no hit.
+  EventID             Event number within this run.
 
-   Several aspects of the event may be changed interactively by the user:
-     - angle of the second spectrometer arm
-     - strength of magnetic field
-     - initial particle type
-     - initial momentum and angle
-     - momentum and angle spreads
-     - type of initial particle may be randomized
-   
-   The initial particle type can be changed using the G4ParticleGun command:
-     /gun/particle particleName
-     
-   The UI commands specific to this example are available in /B5 command 
-   directory:
-     /B5/detector/armAngle angle unit
-     /B5/field/value field unit
-     /B5/generator/momentum  value unit
-     /B5/generator/sigmaMomentum value unit
-     /B5/generator/sigmaAngle value unit
-     /B5/generator/randomizePrimary [true|false]
-     
-   They are implemented in 
-     B5DetectorConstruction::DefineCommands(), 
-     B5MagneticField::DefineCommands() and 
-     B5PrimaryGeneratorAction::DefineCommands() methods 
-   using G4GenericMessenger class.
+Both time columns are assigned for every event. Collections and their hits
+are owned by the event; do not delete them manually or retain pointers across
+events. The application validates collection IDs before accessing them.
 
-   In first execution of BeginOfEventAction() 
-   the hits collections identifiers are saved in data members of the class
-   and used in EndOfEventAction() for accessing
-   the hists collections and filling the accounted information in defined
-   histograms and ntuples and printing its summary in a log file.
-   The frequency of printing can be tuned with the built-in command
-     /run/printProgress  frequency
+PLOTTING FROM THE BUILD DIRECTORY
 
-  4. DETECTOR RESPONSE:
+The helpers below are copied by CMake. ROOT example:
 
-     All the information required to simulate and analyze an event is 
-     recorded in hits.  This information is recorded in the following 
-     sensitive detectors:
+  root -l 'plot.C("Tutorial.root")'
+  root -l -b -q 'plot.C("Tutorial.root", "histograms.png")'
 
-       - hodoscope:
-           particle time
-           strip ID, position and rotation
-             (see B5HodoscopeSD, B5HodoscopeHit classes)  
+For CSV histograms, use a Python 3 environment containing Matplotlib:
 
-       - drift chamber: 
-           particle time
-           particle position
-           layer ID
-             (see B5DriftChamberSD, B5DriftChamberHit classes)  
- 
-       - electromagnetic calorimeter: 
-           energy deposited in cell
-           cell ID, position and rotation
-             (see B5EMCalorimeterSD, B5EMCalorimeterHit classes)  
-  
-       - hadronic calorimeter:   
-           energy deposited in cell
-           cell column ID and row ID, position and rotation
-             (see B5HadCalorimeterSD, B5HadCalorimeterHit classes)  
+  python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv
+  python3 plot_histofiles.py Tutorial_h1_*.csv Tutorial_h2_*.csv -o histograms.png
 
-     The hit classes include methods GetAttDefs and CreateAttValues to define
-     and then fill extra "HepRep-style" Attributes that the visualization system
-     can use to present extra information about the hits.
-     For example, if you pick a B5HadCalorimeterHit in OpenGL or a HepRep viewer,
-     you will be shown the hit's "Hit Type", "Column ID", "Row ID",
-     "Energy Deposited" and "Position".
-     These attributes are essentially arbitrary extra pieces of information
-     (integers, doubles or strings) that are carried through the visualization.      
-     Each attribute is defined once in G4AttDef object and then is filled for
-     each hit in a G4AttValue object.
-     These attributes can also be used by commands to filter which hits are drawn:
-     /vis/filtering/hits/drawByAttribute
-     Detector Geometry and trajectories also carry HepRep-style attributes,
-     but these are filled automatically in the base classes.
-     HepRep is further described at: http://www.slac.stanford.edu/~perl/heprep/
+The reader parses bin metadata and omits underflow/overflow bins. In MATLAB or
+GNU Octave, call plot_histogram("Tutorial_h1_Chamber1.csv"). It also reads the
+metadata, rather than relying on fixed header offsets.
 
-  5. ANALYSIS:
+To combine CSV worker ntuples from a single run:
 
-   The analysis tools are used to accumulate statistics.
-   Histograms and an ntuple are created in RunAction::RunAction() 
-   constructor for the following quantities:
+  python3 merge_ntuples.py Tutorial_nt_Tutorial_t*.csv -o Tutorial_merged.csv
 
-   1D histograms:
-   - Number of hits in Chamber 1
-   - Number of hits in Chamber 2
-
-   2D histograms:
-   - Drift Chamber 1 X vs Y positions
-   - Drift Chamber 2 X vs Y positions
-   - Total energy deposit vs time of flight  
-   
-   Ntuple:
-   - Number of hits in Chamber 1
-   - Number of hits in Chamber 2
-   - Total energy deposit in EM calorimeter
-   - Total energy deposit in Hadronic calorimeter
-   - Time of flight in Hodoscope 1
-   - Time of flight in Hodoscope 2
-
-   The histograms and ntuple are saved in the output file in a format
-   according to a technology selected in Analysis.hh.
-
-   When running in multi-threading mode, the histograms accumulated on threads are
-   automatically merged in a single output file, while the ntuple is written
-   in files per thread.
-
- The following paragraphs are common to all basic examples
-
- A- VISUALISATION
-
-   The visualization manager is set via the G4VisExecutive class
-   in the main() function in SlacTut.cc.    
-   The initialisation of the drawing is done via a set of /vis/ commands
-   in the macro vis.mac. This macro is automatically read from
-   the main function when the example is used in interactive running mode.
-
-   By default, vis.mac opens an OpenGL viewer (/vis/open OGL).
-   The user can change the initial viewer by commenting out this line
-   and instead uncommenting one of the other /vis/open statements, such as
-   HepRepFile or DAWNFILE (which produce files that can be viewed with the
-   HepRApp and DAWN viewers, respectively).  Note that one can always
-   open new viewers at any time from the command line.  For example, if
-   you already have a view in, say, an OpenGL window with a name
-   "viewer-0", then
-      /vis/open DAWNFILE
-   then to get the same view
-      /vis/viewer/copyView viewer-0
-   or to get the same view *plus* scene-modifications
-      /vis/viewer/set/all viewer-0
-   then to see the result
-      /vis/viewer/flush
-
-   The DAWNFILE, HepRepFile drivers are always available
-   (since they require no external libraries), but the OGL driver requires
-   that the Geant4 libraries have been built with the OpenGL option.
-
-   vis.mac has additional commands that demonstrate additional functionality
-   of the vis system, such as displaying text, axes, scales, date, logo and
-   shows how to change viewpoint and style.
-   To see even more commands use help or ls or browse the available UI commands
-   in the Application Developers Guide.
-
-   For more information on visualization, including information on how to
-   install and run DAWN, OpenGL and HepRApp, see the visualization tutorials,
-   for example,
-   http://geant4.slac.stanford.edu/Presentations/vis/G4[VIS]Tutorial/G4[VIS]Tutorial.html
-   (where [VIS] can be replaced by DAWN, OpenGL and HepRApp)
-
-   The tracks are automatically drawn at the end of each event, accumulated
-   for all events and erased at the beginning of the next run.
-
- B- USER INTERFACES
- 
-   The user command interface is set via the G4UIExecutive class
-   in the main() function in tutorial.cc 
-   The selection of the user command interface is then done automatically 
-   according to the Geant4 configuration or it can be done explicitly via 
-   the third argument of the G4UIExecutive constructor (see example B4a). 
- 
- C- HOW TO RUN
-
-    - Execute SlacTut in the 'interactive mode' with visualization:
-        % ./SlacTut
-      and type in the commands from run1.mac line by line:  
-        Idle> /control/verbose 2
-        Idle> /tracking/verbose 1
-        Idle> /run/beamOn 10 
-        Idle> ...
-        Idle> exit
-      or
-        Idle> /control/execute run1.mac
-        ....
-        Idle> exit
-
-    - Execute SlacTut  in the 'batch' mode from macro files 
-      (without visualization)
-        % ./SlacTut run2.mac
-        % ./SlacTut SlacTut.in > SlacTut.out
-
-	
+This checks matching schemas, retains one metadata header, sorts by EventID,
+and rejects duplicate IDs that can indicate files from different runs.
